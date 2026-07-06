@@ -1,0 +1,3176 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CyberKids IT School — Gʻijduvon</title>
+<meta name="description" content="CyberKids IT School — 9-17 yoshdagi bolalar uchun zamonaviy IT ta'lim markazi. Web dasturlash, Kiber xavfsizlik, AI va IT Kids kurslari.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   CyberKids IT School — Core Stylesheet
+   ========================================================= */
+
+:root {
+  /* --- Brand palette (from logo) --- */
+  --bg: #06090a;
+  --bg-soft: #0b1210;
+  --surface: #0f1916;
+  --surface-2: #131f1b;
+  --line: rgba(57, 255, 106, 0.14);
+  --line-strong: rgba(57, 255, 106, 0.3);
+
+  --green: #39ff6a;
+  --green-dim: #1f9c4a;
+  --green-deep: #0f4d2e;
+  --cyan: #00e5ff;
+
+  --text: #eafff0;
+  --text-dim: #9fb8ac;
+  --text-faint: #5f7a6e;
+
+  --font-display: "Space Grotesk", sans-serif;
+  --font-body: "Inter", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+
+  --radius: 18px;
+  --radius-sm: 10px;
+  --ease: cubic-bezier(.16,.84,.32,1);
+}
+
+[data-theme="light"] {
+  --bg: #f4f9f5;
+  --bg-soft: #eaf3ec;
+  --surface: #ffffff;
+  --surface-2: #eef6f0;
+  --line: rgba(15, 90, 50, 0.12);
+  --line-strong: rgba(15, 90, 50, 0.28);
+
+  --green: #0fae52;
+  --green-dim: #0a7d3c;
+  --green-deep: #0f4d2e;
+  --cyan: #0091a8;
+
+  --text: #0c1f17;
+  --text-dim: #4a6457;
+  --text-faint: #8fa89c;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  line-height: 1.6;
+  overflow-x: hidden;
+  transition: background .4s var(--ease), color .4s var(--ease);
+}
+
+img { max-width: 100%; display: block; }
+
+a { color: inherit; text-decoration: none; }
+
+.container {
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* Background ambient grid + glow */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 64px 64px;
+  opacity: .35;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 90%);
+  pointer-events: none;
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  top: -20%;
+  left: 50%;
+  translate: -50% 0;
+  width: 1200px;
+  height: 800px;
+  background: radial-gradient(circle, rgba(57,255,106,.16), transparent 65%);
+  filter: blur(60px);
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* =========================================================
+   Eyebrow / Section labels
+   ========================================================= */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: .25em;
+  text-transform: uppercase;
+  color: var(--green);
+  margin-bottom: 14px;
+}
+.eyebrow::before {
+  content: "";
+  width: 26px;
+  height: 1px;
+  background: var(--green);
+  display: block;
+}
+
+.section-head {
+  max-width: 720px;
+  margin-bottom: 56px;
+}
+.section-head h2 {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4.5vw, 3.4rem);
+  font-weight: 700;
+  letter-spacing: -.02em;
+  line-height: 1.08;
+}
+.section-head p {
+  margin-top: 16px;
+  color: var(--text-dim);
+  font-size: 1.05rem;
+  max-width: 60ch;
+}
+.section-head.center { margin-inline: auto; text-align: center; }
+
+section { position: relative; padding: 110px 0; }
+section.tight { padding: 70px 0; }
+
+/* =========================================================
+   Header / Nav
+   ========================================================= */
+.site-header {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 1000;
+  padding: 16px 0;
+  transition: background .3s var(--ease), backdrop-filter .3s var(--ease), border-color .3s var(--ease);
+  border-bottom: 1px solid transparent;
+}
+.site-header.scrolled {
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  backdrop-filter: blur(14px) saturate(140%);
+  border-bottom: 1px solid var(--line);
+}
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.25rem;
+  letter-spacing: -.01em;
+}
+.brand-mark {
+  width: 40px; height: 40px;
+  display: grid; place-items: center;
+}
+.brand small {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: .3em;
+  color: var(--text-faint);
+  font-weight: 500;
+  margin-top: 2px;
+}
+
+.nav-links {
+  display: flex;
+  gap: 28px;
+  font-size: .92rem;
+  font-weight: 500;
+}
+.nav-links a {
+  color: var(--text-dim);
+  transition: color .2s;
+  position: relative;
+}
+.nav-links a:hover, .nav-links a.active { color: var(--text); }
+.nav-links a.active::after {
+  content: "";
+  position: absolute;
+  left: 0; bottom: -8px;
+  width: 100%; height: 2px;
+  background: var(--green);
+}
+
+.nav-actions { display: flex; align-items: center; gap: 14px; }
+
+/* Language switcher */
+.lang-switch { position: relative; }
+.lang-current {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: .85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color .2s;
+}
+.lang-current:hover { border-color: var(--line-strong); }
+.flag { font-size: 1.05rem; line-height: 1; }
+.lang-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  min-width: 190px;
+  padding: 6px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-8px);
+  transition: all .22s var(--ease);
+  box-shadow: 0 20px 50px -20px rgba(0,0,0,.6);
+}
+.lang-switch.open .lang-menu { opacity: 1; visibility: visible; transform: translateY(0); }
+.lang-menu button {
+  width: 100%;
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: none; border: none;
+  color: var(--text);
+  font-size: .88rem;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+}
+.lang-menu button:hover { background: var(--surface-2); color: var(--green); }
+
+/* Theme toggle */
+.theme-toggle {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  display: grid; place-items: center;
+  cursor: pointer;
+  color: var(--green);
+  transition: border-color .2s, transform .3s var(--ease);
+}
+.theme-toggle:hover { border-color: var(--line-strong); }
+.theme-toggle svg { width: 18px; height: 18px; }
+.theme-toggle .moon { display: none; }
+[data-theme="light"] .theme-toggle .sun { display: none; }
+[data-theme="light"] .theme-toggle .moon { display: block; }
+
+.burger {
+  display: none;
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  cursor: pointer;
+  position: relative;
+}
+.burger span, .burger span::before, .burger span::after {
+  content: ""; position: absolute;
+  width: 18px; height: 2px;
+  background: var(--text);
+  left: 50%; top: 50%;
+  translate: -50% -50%;
+  transition: all .25s var(--ease);
+}
+.burger span::before { translate: -50% -7px; }
+.burger span::after { translate: -50% 5px; }
+.burger.open span { background: transparent; }
+.burger.open span::before { translate: -50% 0; rotate: 45deg; }
+.burger.open span::after { translate: -50% 0; rotate: -45deg; }
+
+/* =========================================================
+   Buttons
+   ========================================================= */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 28px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: .95rem;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: transform .25s var(--ease), box-shadow .25s var(--ease), background .25s, color .25s, border-color .25s;
+  font-family: inherit;
+  white-space: nowrap;
+}
+.btn-primary {
+  background: var(--green);
+  color: #03150a;
+  box-shadow: 0 0 0 0 rgba(57,255,106,.5);
+}
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px -10px rgba(57,255,106,.6);
+}
+.btn-ghost {
+  background: transparent;
+  border-color: var(--line-strong);
+  color: var(--text);
+}
+.btn-ghost:hover { border-color: var(--green); color: var(--green); transform: translateY(-2px); }
+.btn-sm { padding: 10px 20px; font-size: .85rem; }
+.btn-block { width: 100%; justify-content: center; }
+
+/* =========================================================
+   Reveal animations
+   ========================================================= */
+[data-reveal] {
+  opacity: 0;
+  transition: opacity .9s var(--ease), transform .9s var(--ease);
+  will-change: transform, opacity;
+}
+[data-reveal="up"] { transform: translateY(60px); }
+[data-reveal="down"] { transform: translateY(-60px); }
+[data-reveal="left"] { transform: translateX(70px); }
+[data-reveal="right"] { transform: translateX(-70px); }
+[data-reveal="scale"] { transform: scale(.85); }
+[data-reveal="rotate"] { transform: rotate(-6deg) scale(.9); }
+[data-reveal].in-view {
+  opacity: 1;
+  transform: none;
+}
+
+/* stagger helper via inline --d custom property (ms) */
+[data-reveal] { transition-delay: var(--d, 0ms); }
+
+/* =========================================================
+   Hero
+   ========================================================= */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  padding-top: 120px;
+  padding-bottom: 60px;
+  position: relative;
+  overflow: hidden;
+}
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 40px;
+  align-items: center;
+  width: 100%;
+}
+.hero-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--green);
+  background: rgba(57,255,106,.08);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  padding: 8px 16px;
+  margin-bottom: 28px;
+}
+.hero-tag .dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 0 0 rgba(57,255,106,.7);
+  animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(57,255,106,.6); }
+  70% { box-shadow: 0 0 0 10px rgba(57,255,106,0); }
+  100% { box-shadow: 0 0 0 0 rgba(57,255,106,0); }
+}
+
+.hero h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, 6.2vw, 5.2rem);
+  font-weight: 700;
+  letter-spacing: -.03em;
+  line-height: 1.04;
+}
+.hero h1 .accent { color: var(--green); position: relative; }
+
+.hero p.lead {
+  margin-top: 24px;
+  font-size: 1.15rem;
+  color: var(--text-dim);
+  max-width: 50ch;
+}
+.hero-cta {
+  margin-top: 38px;
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.hero-stats {
+  margin-top: 56px;
+  display: flex;
+  gap: 40px;
+  flex-wrap: wrap;
+}
+.hero-stats .stat b {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  color: var(--green);
+}
+.hero-stats .stat span {
+  font-size: .8rem;
+  color: var(--text-faint);
+  text-transform: uppercase;
+  letter-spacing: .12em;
+}
+
+/* Hero 3D scene */
+.hero-3d {
+  position: relative;
+  height: 560px;
+  display: grid;
+  place-items: center;
+  perspective: 1400px;
+}
+.scene {
+  position: relative;
+  width: 420px;
+  height: 420px;
+  transform-style: preserve-3d;
+  animation: scene-float 8s ease-in-out infinite;
+}
+@keyframes scene-float {
+  0%, 100% { transform: translateY(0) rotateX(8deg) rotateY(0deg); }
+  50% { transform: translateY(-22px) rotateX(8deg) rotateY(8deg); }
+}
+.hex-3d {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  animation: hex-spin 26s linear infinite;
+  transform-style: preserve-3d;
+}
+@keyframes hex-spin {
+  from { transform: rotateY(0deg) rotateZ(0deg); }
+  to { transform: rotateY(360deg) rotateZ(360deg); }
+}
+.hex-3d svg { width: 100%; height: 100%; filter: drop-shadow(0 0 40px rgba(57,255,106,.45)); }
+
+.orbit {
+  position: absolute;
+  border: 1px dashed var(--line-strong);
+  border-radius: 50%;
+  inset: -10%;
+  animation: orbit-spin linear infinite;
+}
+.orbit.o2 { inset: 6%; animation-duration: 22s; animation-direction: reverse; }
+.orbit.o3 { inset: 20%; animation-duration: 34s; }
+@keyframes orbit-spin { to { transform: rotate(360deg); } }
+
+.float-chip {
+  position: absolute;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  padding: 10px 16px;
+  font-family: var(--font-mono);
+  font-size: .8rem;
+  font-weight: 600;
+  color: var(--green);
+  box-shadow: 0 20px 50px -20px rgba(0,0,0,.7);
+  animation: chip-bob 5s ease-in-out infinite;
+  backdrop-filter: blur(6px);
+}
+.float-chip.c1 { top: 4%; left: -6%; animation-delay: 0s; }
+.float-chip.c2 { bottom: 10%; right: -8%; animation-delay: 1.2s; }
+.float-chip.c3 { top: 46%; right: -14%; animation-delay: 2.4s; }
+@keyframes chip-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-16px); }
+}
+
+/* =========================================================
+   Marquee
+   ========================================================= */
+.marquee-wrap {
+  overflow: hidden;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 22px 0;
+  background: var(--surface);
+}
+.marquee {
+  display: flex;
+  gap: 60px;
+  white-space: nowrap;
+  animation: marquee 32s linear infinite;
+  width: max-content;
+}
+.marquee span {
+  font-family: var(--font-mono);
+  font-size: .85rem;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.marquee span::after {
+  content: "◆";
+  color: var(--green);
+}
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* =========================================================
+   Cards grid - Advantages
+   ========================================================= */
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+
+.adv-card, .feature-card, .course-card, .mentor-card, .review-card, .skill-card, .faq-item, .testimonial-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  transition: transform .35s var(--ease), border-color .35s var(--ease), box-shadow .35s var(--ease);
+}
+.adv-card {
+  padding: 32px;
+}
+.adv-card:hover, .course-card:hover, .mentor-card:hover, .review-card:hover, .skill-card:hover {
+  transform: translateY(-8px);
+  border-color: var(--line-strong);
+  box-shadow: 0 30px 60px -30px rgba(57,255,106,.18);
+}
+.adv-icon {
+  width: 54px; height: 54px;
+  border-radius: 14px;
+  background: rgba(57,255,106,.08);
+  border: 1px solid var(--line-strong);
+  display: grid; place-items: center;
+  color: var(--green);
+  margin-bottom: 20px;
+}
+.adv-icon svg { width: 26px; height: 26px; }
+.adv-card h3 {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  margin-bottom: 10px;
+  font-weight: 700;
+}
+.adv-card p { color: var(--text-dim); font-size: .95rem; }
+
+/* =========================================================
+   Courses
+   ========================================================= */
+.course-card {
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+}
+.course-cover {
+  height: 160px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle at 30% 30%, rgba(57,255,106,.25), transparent 60%),
+    var(--surface-2);
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+}
+.course-cover svg { width: 70px; height: 70px; color: var(--green); filter: drop-shadow(0 0 20px rgba(57,255,106,.4)); }
+.course-cover .grid-pattern {
+  position: absolute; inset: 0;
+  background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 24px 24px;
+  opacity: .6;
+}
+.course-body { padding: 26px; display: flex; flex-direction: column; gap: 14px; flex: 1; }
+.course-meta {
+  display: flex; justify-content: space-between; align-items: center;
+  font-family: var(--font-mono);
+  font-size: .75rem;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+.course-meta .dur { color: var(--green); }
+.course-body h3 {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+.course-body p { color: var(--text-dim); font-size: .92rem; }
+.course-price {
+  margin-top: auto;
+  display: flex; align-items: center; justify-content: space-between;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font-weight: 700;
+  font-family: var(--font-display);
+  color: var(--green);
+}
+.course-price .arrow {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  display: grid; place-items: center;
+  transition: background .25s, transform .25s;
+}
+.course-card:hover .course-price .arrow {
+  background: var(--green);
+  color: #03150a;
+  transform: rotate(45deg);
+}
+
+/* =========================================================
+   Skills (kelajak ko'nikmalari)
+   ========================================================= */
+.grid-skills { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.skill-card {
+  padding: 26px;
+  text-align: center;
+}
+.skill-icon {
+  width: 56px; height: 56px;
+  margin: 0 auto 16px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  border: 1px solid var(--line-strong);
+  display: grid; place-items: center;
+  color: var(--green);
+}
+.skill-icon svg { width: 26px; height: 26px; }
+.skill-card h4 { font-family: var(--font-display); font-size: 1.02rem; font-weight: 700; }
+
+/* =========================================================
+   About
+   ========================================================= */
+.about-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 60px;
+  align-items: center;
+}
+.about-media {
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  position: relative;
+  aspect-ratio: 4/3;
+  background: var(--surface);
+}
+.about-media iframe, .about-media video {
+  width: 100%; height: 100%; border: 0; display: block; object-fit: cover;
+}
+.about-media .play-badge {
+  position: absolute; inset: 0;
+  display: grid; place-items: center;
+  background: rgba(6,9,10,.35);
+  cursor: pointer;
+}
+.play-badge .circle {
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  background: var(--green);
+  color: #03150a;
+  display: grid; place-items: center;
+  box-shadow: 0 0 0 0 rgba(57,255,106,.5);
+  animation: pulse 2.4s infinite;
+}
+.play-badge .circle svg { width: 28px; height: 28px; }
+
+.about-list { margin-top: 26px; display: grid; gap: 14px; }
+.about-list li {
+  display: flex; align-items: flex-start; gap: 12px;
+  color: var(--text-dim);
+  font-size: .98rem;
+}
+.about-list svg { width: 20px; height: 20px; color: var(--green); flex-shrink: 0; margin-top: 2px; }
+
+/* =========================================================
+   Reviews / sliders (students)
+   ========================================================= */
+.review-track-wrap { overflow: hidden; position: relative; }
+.review-track {
+  display: flex;
+  gap: 24px;
+  width: max-content;
+  animation: scroll-left 70s linear infinite;
+}
+.review-track.reverse { animation: scroll-right 70s linear infinite; }
+.review-track-wrap:hover .review-track { animation-play-state: paused; }
+@keyframes scroll-left { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes scroll-right { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+
+.review-card, .testimonial-card {
+  width: 320px; flex-shrink: 0;
+  padding: 26px;
+}
+.review-card .stars { color: var(--green); font-size: .9rem; margin-bottom: 12px; letter-spacing: 2px; }
+.review-card p { color: var(--text-dim); font-size: .92rem; }
+.review-person { display: flex; align-items: center; gap: 12px; margin-top: 18px; }
+.review-avatar {
+  width: 46px; height: 46px; border-radius: 50%;
+  background: var(--surface-2);
+  border: 1px solid var(--line-strong);
+  display: grid; place-items: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--green);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.review-avatar img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.review-person div b { display: block; font-size: .9rem; }
+.review-person div span { font-size: .78rem; color: var(--text-faint); }
+
+/* Parents testimonials grid */
+.testimonial-card { width: auto; }
+.testimonial-card p { color: var(--text-dim); font-size: .92rem; font-style: italic; }
+.testimonial-card .review-person { margin-top: 16px; }
+
+/* =========================================================
+   Mentors
+   ========================================================= */
+.mentor-card { padding: 0; overflow: hidden; text-align: center; }
+.mentor-photo {
+  height: 220px;
+  background: var(--surface-2);
+  display: grid; place-items: center;
+  border-bottom: 1px solid var(--line);
+  position: relative;
+  overflow: hidden;
+}
+.mentor-photo img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: saturate(1.05);
+}
+.mentor-photo svg { width: 80px; height: 80px; color: var(--green); opacity: .5; }
+.mentor-body { padding: 22px; }
+.mentor-body h4 { font-family: var(--font-display); font-weight: 700; font-size: 1.1rem; }
+.mentor-body span { display: block; font-size: .82rem; color: var(--green); margin-top: 4px; font-family: var(--font-mono); letter-spacing: .08em; }
+.mentor-body p { margin-top: 10px; font-size: .85rem; color: var(--text-faint); }
+
+/* =========================================================
+   Certificates
+   ========================================================= */
+.cert-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 32px; align-items: center; }
+.cert-frame {
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  padding: 14px;
+  background: var(--surface);
+}
+.cert-options { display: grid; gap: 16px; }
+.cert-option {
+  display: flex; gap: 16px; align-items: flex-start;
+  padding: 22px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.cert-option .num {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--green);
+  flex-shrink: 0;
+}
+.cert-option h4 { font-family: var(--font-display); font-weight: 700; margin-bottom: 6px; }
+.cert-option p { color: var(--text-dim); font-size: .9rem; }
+
+/* =========================================================
+   FAQ
+   ========================================================= */
+.faq-list { display: grid; gap: 14px; max-width: 820px; }
+.faq-item { padding: 0; overflow: hidden; }
+.faq-q {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 22px 26px;
+  cursor: pointer;
+  font-weight: 600;
+  font-family: var(--font-display);
+}
+.faq-q .plus {
+  width: 28px; height: 28px; flex-shrink: 0;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  display: grid; place-items: center;
+  transition: transform .3s var(--ease), background .3s, color .3s;
+  font-size: 1.1rem;
+}
+.faq-item.open .faq-q .plus {
+  transform: rotate(45deg);
+  background: var(--green);
+  color: #03150a;
+}
+.faq-a {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height .4s var(--ease);
+}
+.faq-a-inner { padding: 0 26px 22px; color: var(--text-dim); font-size: .94rem; }
+.faq-item.open .faq-a { max-height: 240px; }
+
+/* =========================================================
+   Register section
+   ========================================================= */
+.register-wrap {
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 28px;
+  padding: 60px;
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 50px;
+}
+.register-wrap::before {
+  content: "";
+  position: absolute;
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(57,255,106,.18), transparent 70%);
+  top: -200px; right: -200px;
+}
+.form-grid { display: grid; gap: 16px; position: relative; z-index: 1; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.field { display: grid; gap: 8px; }
+.field label {
+  font-size: .8rem;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+}
+.field input, .field select {
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 16px;
+  color: var(--text);
+  font-family: inherit;
+  font-size: .95rem;
+  outline: none;
+  transition: border-color .2s;
+}
+.field input:focus, .field select:focus { border-color: var(--green); }
+
+.contact-block { display: grid; gap: 22px; align-content: start; position: relative; z-index: 1; }
+.contact-item { display: flex; gap: 16px; align-items: flex-start; }
+.contact-item .ic {
+  width: 50px; height: 50px; flex-shrink: 0;
+  border-radius: 14px;
+  background: rgba(57,255,106,.08);
+  border: 1px solid var(--line-strong);
+  display: grid; place-items: center;
+  color: var(--green);
+}
+.contact-item .ic svg { width: 22px; height: 22px; }
+.contact-item h4 { font-family: var(--font-display); font-weight: 700; margin-bottom: 4px; }
+.contact-item p { color: var(--text-dim); font-size: .92rem; }
+
+/* =========================================================
+   Footer
+   ========================================================= */
+footer {
+  border-top: 1px solid var(--line);
+  padding: 60px 0 30px;
+  background: var(--bg-soft);
+}
+.foot-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr 1fr;
+  gap: 40px;
+  margin-bottom: 40px;
+}
+.foot-brand p { margin-top: 16px; color: var(--text-dim); font-size: .9rem; max-width: 32ch; }
+.foot-col h5 {
+  font-family: var(--font-mono);
+  font-size: .78rem;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  margin-bottom: 16px;
+}
+.foot-col ul { display: grid; gap: 10px; }
+.foot-col a { color: var(--text-dim); font-size: .92rem; transition: color .2s; }
+.foot-col a:hover { color: var(--green); }
+.foot-bottom {
+  border-top: 1px solid var(--line);
+  padding-top: 24px;
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: .82rem;
+  color: var(--text-faint);
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* =========================================================
+   3D decorative objects (used across pages, 20+ each)
+   ========================================================= */
+.deco {
+  position: absolute;
+  pointer-events: none;
+  z-index: 0;
+  opacity: .9;
+}
+.deco svg { width: 100%; height: 100%; }
+.deco.spin { animation: deco-spin linear infinite; }
+.deco.float { animation: deco-float ease-in-out infinite; }
+.deco.pulse-d { animation: deco-pulse ease-in-out infinite; }
+@keyframes deco-spin { to { transform: rotate(360deg); } }
+@keyframes deco-float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-26px) rotate(8deg); }
+}
+@keyframes deco-pulse {
+  0%, 100% { transform: scale(1); opacity: .5; }
+  50% { transform: scale(1.15); opacity: 1; }
+}
+
+/* =========================================================
+   Course detail page
+   ========================================================= */
+.course-hero {
+  padding-top: 150px;
+  padding-bottom: 70px;
+  position: relative;
+}
+.course-hero-grid { display: grid; grid-template-columns: 1.2fr .8fr; gap: 50px; align-items: center; }
+.module-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
+.module-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 28px;
+  position: relative;
+}
+.module-card .mnum {
+  font-family: var(--font-mono);
+  color: var(--text-faint);
+  font-size: .8rem;
+  letter-spacing: .15em;
+  margin-bottom: 14px;
+}
+.module-card h4 { font-family: var(--font-display); font-weight: 700; margin-bottom: 10px; }
+.module-card ul { display: grid; gap: 8px; margin-top: 14px; }
+.module-card li { font-size: .85rem; color: var(--text-dim); display: flex; gap: 8px; align-items: flex-start; }
+.module-card li::before { content: "▸"; color: var(--green); flex-shrink: 0; }
+
+.price-box {
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  padding: 36px;
+  text-align: center;
+  position: sticky;
+  top: 120px;
+}
+.price-box .amount {
+  font-family: var(--font-display);
+  font-size: 2.6rem;
+  font-weight: 700;
+  color: var(--green);
+  margin: 14px 0;
+}
+.price-box .duration {
+  font-family: var(--font-mono);
+  font-size: .8rem;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+.price-box ul { display: grid; gap: 12px; margin: 26px 0; text-align: left; }
+.price-box li { font-size: .9rem; color: var(--text-dim); display: flex; gap: 10px; align-items: flex-start; }
+.price-box li svg { width: 18px; height: 18px; color: var(--green); flex-shrink: 0; margin-top: 2px; }
+
+/* =========================================================
+   Responsive
+   ========================================================= */
+@media (max-width: 1024px) {
+  .grid-3, .grid-4, .grid-skills, .module-grid { grid-template-columns: repeat(2, 1fr); }
+  .hero-grid { grid-template-columns: 1fr; }
+  .hero-3d { height: 380px; order: -1; }
+  .about-grid, .register-wrap, .cert-grid, .course-hero-grid { grid-template-columns: 1fr; }
+  .foot-grid { grid-template-columns: 1fr 1fr; }
+  .price-box { position: static; }
+}
+
+@media (max-width: 720px) {
+  .nav-links { display: none; }
+  .burger { display: block; }
+  .grid-3, .grid-4, .grid-skills, .module-grid, .grid-2 { grid-template-columns: 1fr; }
+  section { padding: 70px 0; }
+  .hero { padding-top: 110px; }
+  .form-row { grid-template-columns: 1fr; }
+  .register-wrap { padding: 32px; }
+  .foot-grid { grid-template-columns: 1fr; }
+  .foot-bottom { flex-direction: column; align-items: flex-start; }
+  .hero-stats { gap: 24px; }
+}
+
+/* Mobile nav drawer */
+.mobile-nav {
+  position: fixed;
+  top: 0; right: 0;
+  width: min(320px, 80vw);
+  height: 100vh;
+  background: var(--surface);
+  border-left: 1px solid var(--line);
+  z-index: 1100;
+  padding: 100px 30px 30px;
+  display: grid;
+  gap: 22px;
+  align-content: start;
+  transform: translateX(100%);
+  transition: transform .4s var(--ease);
+}
+.mobile-nav.open { transform: translateX(0); }
+.mobile-nav a { font-size: 1.1rem; font-weight: 600; color: var(--text); }
+.nav-backdrop {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.5);
+  z-index: 1050;
+  opacity: 0; visibility: hidden;
+  transition: opacity .3s;
+}
+.nav-backdrop.open { opacity: 1; visibility: visible; }
+
+
+/* --- SPA page visibility --- */
+.page[hidden] { display: none !important; }
+
+</style>
+</head>
+<body>
+
+<!-- ============ HEADER ============ -->
+<header class="site-header">
+  <div class="container nav">
+    <a href="#/" class="brand" data-route="/">
+      <span class="brand-mark">
+        <svg viewBox="0 0 100 100" width="40" height="40">
+          <polygon points="50,4 90,27 90,73 50,96 10,73 10,27" fill="none" stroke="#39ff6a" stroke-width="4"/>
+          <rect x="30" y="34" width="40" height="26" rx="10" fill="#39ff6a" opacity=".15" stroke="#39ff6a" stroke-width="3"/>
+          <circle cx="40" cy="47" r="4" fill="#39ff6a"/>
+          <circle cx="60" cy="47" r="4" fill="#39ff6a"/>
+          <line x1="50" y1="34" x2="50" y2="24" stroke="#39ff6a" stroke-width="3"/>
+          <circle cx="50" cy="20" r="4" fill="none" stroke="#39ff6a" stroke-width="3"/>
+        </svg>
+      </span>
+      <span>CyberKids<small>IT&nbsp;SCHOOL</small></span>
+    </a>
+
+    <nav class="nav-links">
+      <a href="#/" class="active" data-i18n="nav.home">Bosh sahifa</a>
+      <a href="#/about" data-i18n="nav.about">Biz haqimizda</a>
+      <a href="#/courses" data-i18n="nav.courses">Kurslar</a>
+      <a href="#/skills" data-i18n="nav.skills">Ko'nikmalar</a>
+      <a href="#/mentors" data-i18n="nav.mentors">Ustozlar</a>
+      <a href="#/faq" data-i18n="nav.faq">Savollar</a>
+    </nav>
+
+    <div class="nav-actions">
+      <div class="lang-switch">
+        <div class="lang-current">
+          <span class="flag">🇺🇿</span>
+          <span class="lang-label">O'zbek</span>
+        </div>
+        <div class="lang-menu">
+          <button data-lang="uz"><span class="flag">🇺🇿</span> O'zbek</button>
+          <button data-lang="ru"><span class="flag">🇷🇺</span> Русский</button>
+          <button data-lang="en"><span class="flag">🇬🇧</span> English</button>
+          <button data-lang="es"><span class="flag">🇪🇸</span> Español</button>
+          <button data-lang="fr"><span class="flag">🇫🇷</span> Français</button>
+          <button data-lang="id"><span class="flag">🇮🇩</span> Bahasa Indonesia</button>
+        </div>
+      </div>
+
+      <button class="theme-toggle" aria-label="Toggle theme">
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke-linecap="round"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z" stroke-linejoin="round"/></svg>
+      </button>
+
+      <button class="burger" aria-label="Menu"><span></span></button>
+    </div>
+  </div>
+</header>
+
+<div class="nav-backdrop"></div>
+<nav class="mobile-nav">
+  <a href="#/" data-i18n="nav.home">Bosh sahifa</a>
+  <a href="#/about" data-i18n="nav.about">Biz haqimizda</a>
+  <a href="#/courses" data-i18n="nav.courses">Kurslar</a>
+  <a href="#/skills" data-i18n="nav.skills">Ko'nikmalar</a>
+  <a href="#/mentors" data-i18n="nav.mentors">Ustozlar</a>
+  <a href="#/certificates" data-i18n="nav.certs">Sertifikatlar</a>
+  <a href="#/reviews" data-i18n="nav.reviews">Fikrlar</a>
+  <a href="#/faq" data-i18n="nav.faq">Savollar</a>
+  <a href="#/register" class="btn btn-primary btn-block" data-i18n="nav.register">Ro'yxatdan o'tish</a>
+</nav>
+
+<div id="page-home" class="page">
+<section class="hero" id="home">
+
+  <!-- decorative 3D objects scattered in hero -->
+  <div class="deco spin" style="top:8%;left:4%;width:60px;height:60px;animation-duration:18s;">
+    <svg viewBox="0 0 100 100"><polygon points="50,4 90,27 90,73 50,96 10,73 10,27" fill="none" stroke="#39ff6a" stroke-width="3" opacity=".35"/></svg>
+  </div>
+  <div class="deco float" style="top:18%;right:6%;width:40px;height:40px;animation-duration:6s;">
+    <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="#00e5ff" stroke-width="4" opacity=".4"/></svg>
+  </div>
+  <div class="deco pulse-d" style="bottom:14%;left:8%;width:30px;height:30px;animation-duration:4s;">
+    <svg viewBox="0 0 100 100"><rect x="10" y="10" width="80" height="80" rx="14" fill="#39ff6a" opacity=".25"/></svg>
+  </div>
+  <div class="deco spin" style="bottom:24%;right:14%;width:48px;height:48px;animation-duration:24s;animation-direction:reverse;">
+    <svg viewBox="0 0 100 100"><polygon points="50,4 90,27 90,73 50,96 10,73 10,27" fill="none" stroke="#00e5ff" stroke-width="3" opacity=".3"/></svg>
+  </div>
+
+  <div class="container hero-grid">
+    <div data-reveal="left">
+      <span class="hero-tag"><span class="dot"></span> <span data-i18n="hero.tag">9–17 YOSH UCHUN IT MAKTABI</span></span>
+      <h1 data-i18n="hero.title" data-i18n-html>Kelajakni <span class="accent">CyberKids</span> bilan yarating!</h1>
+      <p class="lead" data-i18n="hero.lead">Farzandingiz dasturlash, kiber xavfsizlik va sun'iy intellekt asoslarini o'rganib, kelajak kasblariga tayyor bo'ladi.</p>
+      <div class="hero-cta">
+        <a href="#register" class="btn btn-primary" data-i18n="hero.cta1">Kursga yozilish</a>
+        <a href="#courses" class="btn btn-ghost" data-i18n="hero.cta2">Kurslarni ko'rish</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><b>471+</b><span data-i18n="hero.stat1">O'quvchilar</span></div>
+        <div class="stat"><b>50+</b><span data-i18n="hero.stat2">Bitiruvchilar</span></div>
+        <div class="stat"><b>12+</b><span data-i18n="hero.stat3">Mentorlar</span></div>
+      </div>
+    </div>
+
+    <div class="hero-3d" data-reveal="right">
+      <div class="orbit o1"></div>
+      <div class="orbit o2"></div>
+      <div class="orbit o3"></div>
+      <div class="scene">
+        <div class="hex-3d">
+          <!-- Large 3D hexagon + robot icon, derived from logo -->
+          <svg viewBox="0 0 420 420" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="hexGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#39ff6a"/>
+                <stop offset="1" stop-color="#00e5ff"/>
+              </linearGradient>
+            </defs>
+            <polygon points="210,18 370,108 370,312 210,402 50,312 50,108"
+                     fill="none" stroke="url(#hexGrad)" stroke-width="6" opacity=".9"/>
+            <polygon points="210,60 332,128 332,292 210,360 88,292 88,128"
+                     fill="none" stroke="#39ff6a" stroke-width="2" stroke-dasharray="6 10" opacity=".5"/>
+            <!-- robot face -->
+            <rect x="140" y="150" width="140" height="92" rx="26" fill="#0f1916" stroke="#39ff6a" stroke-width="4"/>
+            <ellipse cx="180" cy="196" rx="14" ry="9" fill="#39ff6a"/>
+            <ellipse cx="240" cy="196" rx="14" ry="9" fill="#39ff6a"/>
+            <line x1="210" y1="150" x2="210" y2="118" stroke="#39ff6a" stroke-width="4"/>
+            <circle cx="210" cy="108" r="10" fill="none" stroke="#39ff6a" stroke-width="4"/>
+            <!-- circuit arm -->
+            <path d="M140 200 Q90 200 80 230 Q70 260 110 280" fill="none" stroke="#39ff6a" stroke-width="3" opacity=".6"/>
+            <circle cx="80" cy="230" r="6" fill="#39ff6a"/>
+            <circle cx="110" cy="280" r="6" fill="#39ff6a"/>
+            <!-- K letter -->
+            <path d="M255 220 L255 320 M255 270 L320 220 M255 270 L320 320" stroke="#39ff6a" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+      <div class="float-chip c1">{ }</div>
+      <div class="float-chip c2">AI</div>
+      <div class="float-chip c3">⚙ secure()</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MARQUEE ============ -->
+<div class="marquee-wrap">
+  <div class="marquee" data-render="marquee"></div>
+</div>
+
+<!-- ============ ABOUT ============ -->
+<section id="about">
+  <div class="deco float" style="top:8%;right:4%;width:54px;height:54px;animation-duration:7s;">
+    <svg viewBox="0 0 100 100"><polygon points="50,4 90,27 90,73 50,96 10,73 10,27" fill="none" stroke="#39ff6a" stroke-width="3" opacity=".3"/></svg>
+  </div>
+  <div class="deco spin" style="bottom:6%;left:3%;width:44px;height:44px;animation-duration:20s;">
+    <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="#00e5ff" stroke-width="3" stroke-dasharray="8 8" opacity=".35"/></svg>
+  </div>
+
+  <div class="container about-grid">
+    <div class="about-media" data-reveal="left">
+      <video controls>
+        <source src="./video/all.mp4" type="video/mp4">
+      </video>
+      <!-- <iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ" title="CyberKids IT School" allowfullscreen loading="lazy"></iframe> -->
+    </div>
+    <div data-reveal="right">
+      <span class="eyebrow" data-i18n="about.eyebrow">Biz haqimizda</span>
+      <h2 class="section-head-title" style="font-family:var(--font-display);font-size:clamp(1.8rem,3.6vw,2.6rem);font-weight:700;letter-spacing:-.02em;line-height:1.15;" data-i18n="about.title">9 yoshdan IT olamiga birinchi qadam</h2>
+      <p style="margin-top:18px;color:var(--text-dim);font-size:1.02rem;" data-i18n="about.text">CyberKids — Online IT akademiya.</p>
+      <ul class="about-list" data-render-about-points>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4L19 6" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="about.points.0">Amaliyot asosida o'qitish</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4L19 6" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="about.points.1">Kichik guruhlar, individual yondashuv</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4L19 6" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="about.points.2">Har bir o'quvchiga shaxsiy ustoz</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4L19 6" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="about.points.3">Yakuniy loyiha va sertifikat</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ADVANTAGES ============ -->
+<section style="background:var(--bg-soft);">
+  <div class="deco pulse-d" style="top:10%;right:8%;width:36px;height:36px;animation-duration:4.5s;">
+    <svg viewBox="0 0 100 100"><polygon points="50,4 90,27 90,73 50,96 10,73 10,27" fill="#39ff6a" opacity=".18"/></svg>
+  </div>
+  <div class="deco float" style="bottom:8%;left:6%;width:50px;height:50px;animation-duration:8s;">
+    <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="none" stroke="#39ff6a" stroke-width="3" opacity=".3"/></svg>
+  </div>
+
+  <div class="container">
+    <div class="section-head center" data-reveal="up">
+      <span class="eyebrow" style="margin-inline:auto;justify-content:center;" data-i18n="advTitle">Afzalliklarimiz</span>
+      <h2 data-i18n="advSub">Nima uchun ota-onalar bizni tanlaydi</h2>
+    </div>
+    <div class="grid-4" data-render="advantages"></div>
+  </div>
+</section>
+
+<!-- ============ COURSES ============ -->
+<section id="courses">
+  <div class="deco spin" style="top:6%;left:5%;width:50px;height:50px;animation-duration:22s;animation-direction:reverse;">
+    <svg viewBox="0 0 100 100"><polygon points="50,4 90,27 90,73 50,96 10,73 10,27" fill="none" stroke="#00e5ff" stroke-width="3" opacity=".3"/></svg>
+  </div>
+  <div class="deco float" style="bottom:10%;right:5%;width:42px;height:42px;animation-duration:6.5s;">
+    <svg viewBox="0 0 100 100"><rect x="15" y="15" width="70" height="70" rx="16" fill="none" stroke="#39ff6a" stroke-width="3" opacity=".3"/></svg>
+  </div>
+
+  <div class="container">
+    <div class="section-head" data-reveal="up">
+      <span class="eyebrow" data-i18n="coursesTitle">Kurslar</span>
+      <h2 data-i18n="coursesSub">Har bir kurs bosqichma-bosqich, amaliyot bilan</h2>
+    </div>
+    <div class="grid-4" data-render="courses"></div>
+  </div>
+</section>
+
+<!-- ============ SKILLS (Future skills) ============ -->
+<section id="skills" style="background:var(--bg-soft);">
+  <div class="deco pulse-d" style="top:8%;left:6%;width:38px;height:38px;animation-duration:5s;">
+    <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#00e5ff" opacity=".15"/></svg>
+  </div>
+  <div class="deco spin" style="bottom:10%;right:6%;width:54px;height:54px;animation-duration:26s;">
+    <svg viewBox="0 0 100 100"><polygon points="50,4 90,27 90,73 50,96 10,73 10,27" fill="none" stroke="#39ff6a" stroke-width="3" opacity=".3"/></svg>
+  </div>
+
+  <div class="container">
+    <div class="section-head center" data-reveal="up">
+      <span class="eyebrow" style="margin-inline:auto;justify-content:center;" data-i18n="skillsTitle">Farzandlar kelajak ko'nikmalarini rivojlantirish</span>
+      <h2 data-i18n="skillsSub">Har bir darsda bola yangi ko'nikma egallaydi</h2>
+    </div>
+    <div class="grid-skills" data-render="skills"></div>
+  </div>
+</section>
+
+<!-- ============ MENTORS ============ -->
+<section id="mentors">
+  <div class="deco float" style="top:6%;right:8%;width:46px;height:46px;animation-duration:7.5s;">
+    <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="none" stroke="#39ff6a" stroke-width="3" opacity=".3"/></svg>
+  </div>
+  <div class="deco spin" style="bottom:8%;left:4%;width:40px;height:40px;animation-duration:18s;animation-direction:reverse;">
+    <svg viewBox="0 0 100 100"><rect x="15" y="15" width="70" height="70" rx="14" fill="none" stroke="#00e5ff" stroke-width="3" opacity=".3"/></svg>
+  </div>
+
+  <div class="container">
+    <div class="section-head" data-reveal="up">
+      <span class="eyebrow" data-i18n="mentorsTitle">Ustozlar</span>
+      <h2 data-i18n="mentorsSub">Bolalar bilan ishlashni yaxshi ko'radigan mutaxassislar</h2>
+    </div>
+    <div class="grid-4" data-render="mentors"></div>
+  </div>
+</section>
+
+<!-- ============ CERTIFICATES ============ -->
+<section id="certificates" style="background:var(--bg-soft);">
+  <div class="deco pulse-d" style="top:10%;right:10%;width:34px;height:34px;animation-duration:4.2s;">
+    <svg viewBox="0 0 100 100"><polygon points="50,4 90,27 90,73 50,96 10,73 10,27" fill="#00e5ff" opacity=".18"/></svg>
+  </div>
+  <div class="deco float" style="bottom:6%;left:8%;width:48px;height:48px;animation-duration:8.5s;">
+    <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="#39ff6a" stroke-width="3" opacity=".3"/></svg>
+  </div>
+
+  <div class="container">
+    <div class="section-head" data-reveal="up">
+      <span class="eyebrow" data-i18n="certsTitle">Sertifikatlar</span>
+      <h2 data-i18n="certsSub">O'quvchilarimizning yutuqlari rasmiy sertifikat bilan tasdiqlanadi</h2>
+    </div>
+    <div class="cert-grid">
+      <div class="cert-frame" data-reveal="left">
+        <svg viewBox="0 0 600 420" xmlns="http://www.w3.org/2000/svg" style="width:100%;border-radius:10px;">
+          <rect width="600" height="420" fill="#0f1916"/>
+          <rect x="14" y="14" width="572" height="392" fill="none" stroke="#39ff6a" stroke-width="3"/>
+          <rect x="28" y="28" width="544" height="364" fill="none" stroke="#39ff6a" stroke-width="1" stroke-dasharray="4 6" opacity=".5"/>
+          <polygon points="300,40 330,55 330,85 300,100 270,85 270,55" fill="none" stroke="#39ff6a" stroke-width="3"/>
+          <text x="300" y="80" text-anchor="middle" fill="#39ff6a" font-family="monospace" font-size="22" font-weight="700">K</text>
+          <text x="300" y="150" text-anchor="middle" fill="#eafff0" font-family="sans-serif" font-size="26" font-weight="700" letter-spacing="2">CERTIFICATE</text>
+          <text x="300" y="180" text-anchor="middle" fill="#9fb8ac" font-family="monospace" font-size="12" letter-spacing="4">OF ACHIEVEMENT</text>
+          <text x="300" y="240" text-anchor="middle" fill="#39ff6a" font-family="sans-serif" font-size="30" font-style="italic">Student Name</text>
+          <line x1="180" y1="255" x2="420" y2="255" stroke="#39ff6a" stroke-width="1" opacity=".5"/>
+          <text x="300" y="290" text-anchor="middle" fill="#9fb8ac" font-family="sans-serif" font-size="13">CyberKids IT School — Gijduvan</text>
+          <text x="120" y="380" fill="#5f7a6e" font-family="monospace" font-size="11">DATE: __ / __ / 2026</text>
+          <text x="420" y="380" fill="#5f7a6e" font-family="monospace" font-size="11">SIGNATURE</text>
+        </svg>
+      </div>
+      <div class="cert-options" data-render="certOptions"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ STUDENT REVIEWS ============ -->
+<section id="reviews">
+  <div class="deco spin" style="top:6%;right:5%;width:44px;height:44px;animation-duration:20s;">
+    <svg viewBox="0 0 100 100"><polygon points="50,4 90,27 90,73 50,96 10,73 10,27" fill="none" stroke="#39ff6a" stroke-width="3" opacity=".3"/></svg>
+  </div>
+
+  <div class="container">
+    <div class="section-head center" data-reveal="up">
+      <span class="eyebrow" style="margin-inline:auto;justify-content:center;" data-i18n="reviewsTitle">O'quvchilar fikri</span>
+      <h2 data-i18n="reviewsSub">Bizning kichik dasturchilarimiz nima deydi</h2>
+    </div>
+  </div>
+
+  <div class="review-track-wrap">
+    <div class="review-track" data-render="studentReviewsA"></div>
+  </div>
+  <div class="review-track-wrap" style="margin-top:24px;">
+    <div class="review-track reverse" data-render="studentReviewsB"></div>
+  </div>
+</section>
+
+<!-- ============ PARENTS REVIEWS ============ -->
+<section style="background:var(--bg-soft);">
+  <div class="deco float" style="top:8%;left:6%;width:44px;height:44px;animation-duration:7s;">
+    <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="none" stroke="#00e5ff" stroke-width="3" opacity=".3"/></svg>
+  </div>
+  <div class="deco pulse-d" style="bottom:10%;right:8%;width:34px;height:34px;animation-duration:4.6s;">
+    <svg viewBox="0 0 100 100"><polygon points="50,4 90,27 90,73 50,96 10,73 10,27" fill="#39ff6a" opacity=".16"/></svg>
+  </div>
+
+  <div class="container">
+    <div class="section-head center" data-reveal="up">
+      <span class="eyebrow" style="margin-inline:auto;justify-content:center;" data-i18n="parentsTitle">Ota-onalar fikri</span>
+      <h2 data-i18n="parentsSub">Farzandlarining o'zgarishi haqida ota-onalar fikri</h2>
+    </div>
+    <div class="grid-3" data-render="parentReviews"></div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section id="faq">
+  <div class="deco spin" style="top:8%;left:4%;width:40px;height:40px;animation-duration:24s;animation-direction:reverse;">
+    <svg viewBox="0 0 100 100"><rect x="15" y="15" width="70" height="70" rx="14" fill="none" stroke="#39ff6a" stroke-width="3" opacity=".3"/></svg>
+  </div>
+  <div class="deco float" style="bottom:6%;right:6%;width:50px;height:50px;animation-duration:8s;">
+    <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="#00e5ff" stroke-width="3" opacity=".3"/></svg>
+  </div>
+
+  <div class="container">
+    <div class="section-head" data-reveal="up">
+      <span class="eyebrow" data-i18n="faqTitle">Ko'p beriladigan savollar</span>
+      <h2 data-i18n="faqSub">Sizni qiziqtirgan savollarga javoblar</h2>
+    </div>
+    <div class="faq-list" data-render="faq"></div>
+  </div>
+</section>
+
+<!-- ============ REGISTER ============ -->
+<section id="register">
+  <div class="deco pulse-d" style="top:6%;right:10%;width:36px;height:36px;animation-duration:4.4s;">
+    <svg viewBox="0 0 100 100"><polygon points="50,4 90,27 90,73 50,96 10,73 10,27" fill="#39ff6a" opacity=".18"/></svg>
+  </div>
+  <div class="deco spin" style="bottom:8%;left:6%;width:46px;height:46px;animation-duration:22s;">
+    <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="#00e5ff" stroke-width="3" opacity=".3"/></svg>
+  </div>
+
+  <div class="container">
+    <div class="section-head center" data-reveal="up">
+      <span class="eyebrow" style="margin-inline:auto;justify-content:center;" data-i18n="registerTitle">Ro'yxatdan o'tish</span>
+      <h2 data-i18n="registerSub">Bolangizni kelajak sari birinchi qadamini bosishga yordam bering</h2>
+    </div>
+
+    <div class="register-wrap" data-reveal="scale">
+      <form class="form-grid" id="registerForm">
+        <div class="form-row">
+          <div class="field">
+            <label data-i18n="form.name">Farzandingiz ismi</label>
+            <input type="text" required>
+          </div>
+          <div class="field">
+            <label data-i18n="form.phone">Telefon raqami</label>
+            <input type="tel" placeholder="+998 __ ___ __ __" required>
+          </div>
+          <!-- <div class="field">
+            <label data-i18n="form.age">Yoshi</label>
+            <input type="number" min="9" max="17" required>
+          </div> -->
+        </div>
+        <div class="form-row">
+          <!-- <div class="field">
+            <label data-i18n="form.parent">Ota-ona ismi</label>
+            <input type="text" required>
+          </div> -->
+          <!-- <div class="field">
+            <label data-i18n="form.phone">Telefon raqami</label>
+            <input type="tel" placeholder="+998 __ ___ __ __" required>
+          </div> -->
+        </div>
+        <!-- <div class="field">
+          <label data-i18n="form.course">Kursni tanlang</label>
+          <select id="courseSelect" required></select>
+        </div> -->
+        <button type="submit" class="btn btn-primary btn-block" style="margin-top:10px;" data-i18n="form.submit">Yuborish</button>
+      </form>
+
+      <div class="contact-block">
+        <div class="contact-item">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 5 5L14 13l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg></div>
+          <div><h4 data-i18n="contact.phone">Telefon</h4><p>+998-95-868-72-02</p></div>
+        </div>
+        <div class="contact-item">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-5.5-7-11a7 7 0 1 1 14 0c0 5.5-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg></div>
+          <div><h4 data-i18n="contact.address">Manzil</h4><p data-i18n="contact.addrVal">Online</p></div>
+        </div>
+        <div class="contact-item">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3" stroke-linecap="round"/></svg></div>
+          <div><h4 data-i18n="contact.workTime">Ish vaqti</h4><p data-i18n="contact.workVal">Dushanba – Shanba, 09:00 – 22:00</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+</div>
+
+<div id="page-cyber" class="page" hidden>
+<section class="course-hero">
+  <div class="deco spin" style="top:8%;left:4%;width:50px;height:50px;animation-duration:20s;">
+    <svg viewBox="0 0 100 100"><polygon points="50,4 90,27 90,73 50,96 10,73 10,27" fill="none" stroke="#39ff6a" stroke-width="3" opacity=".3"/></svg>
+  </div>
+  <div class="deco float" style="top:14%;right:8%;width:40px;height:40px;animation-duration:6.5s;">
+    <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="#00e5ff" stroke-width="4" opacity=".35"/></svg>
+  </div>
+  <div class="deco pulse-d" style="bottom:10%;left:8%;width:30px;height:30px;animation-duration:4s;">
+    <svg viewBox="0 0 100 100"><rect x="10" y="10" width="80" height="80" rx="14" fill="#39ff6a" opacity=".2"/></svg>
+  </div>
+
+  <div class="container">
+    <a href="#/courses" class="eyebrow" style="margin-bottom:20px;cursor:pointer;" data-i18n="courseDetail.backLink">← Barcha kurslarga qaytish</a>
+
+    <div class="course-hero-grid">
+      <div data-reveal="left">
+        <h1 style="font-family:var(--font-display);font-size:clamp(2.2rem,5vw,3.8rem);font-weight:700;letter-spacing:-.02em;" data-i18n="courseNames.cyber">Kiber Xavfsizlik</h1>
+        <p class="lead" style="margin-top:18px;color:var(--text-dim);font-size:1.05rem;max-width:55ch;" data-i18n="courseDesc.cyber">Tarmoq xavfsizligi, parollar, shifrlash va raqamli himoya asoslari.</p>
+        <div class="hero-stats" style="margin-top:36px;">
+          <div class="stat"><b data-i18n="durations.cyber">12 oy</b><span data-i18n="form.course">Davomiyligi</span></div>
+          <div class="stat"><b>450 000</b><span data-i18n="priceLabel">Narx</span></div>
+          <div class="stat"><b>4</b><span data-i18n="courseDetail.moduleLabel">Modul</span></div>
+        </div>
+      </div>
+
+      <div class="hero-3d" style="height:340px;" data-reveal="right">
+        <div class="orbit o1"></div>
+        <div class="orbit o2"></div>
+        <div class="scene" style="width:280px;height:280px;">
+          <div class="hex-3d">
+            <svg viewBox="0 0 420 420" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="hexGrad_cyber" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#39ff6a"/>
+                  <stop offset="1" stop-color="#00e5ff"/>
+                </linearGradient>
+              </defs>
+              <polygon points="210,18 370,108 370,312 210,402 50,312 50,108" fill="none" stroke="url(#hexGrad_cyber)" stroke-width="6" opacity=".9"/>
+              <path d="M210 110 L290 145 L290 235 Q290 300 210 330 Q130 300 130 235 L130 145 Z" fill="none" stroke="#39ff6a" stroke-width="5"/>
+              <path d="m180 220 20 20 50-50" fill="none" stroke="#39ff6a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MODULES ============ -->
+<section style="background:var(--bg-soft);">
+  <div class="deco float" style="top:6%;right:6%;width:44px;height:44px;animation-duration:7s;">
+    <svg viewBox="0 0 100 100"><polygon points="50,4 90,27 90,73 50,96 10,73 10,27" fill="none" stroke="#00e5ff" stroke-width="3" opacity=".3"/></svg>
+  </div>
+  <div class="deco spin" style="bottom:8%;left:5%;width:38px;height:38px;animation-duration:18s;animation-direction:reverse;">
+    <svg viewBox="0 0 100 100"><rect x="15" y="15" width="70" height="70" rx="14" fill="none" stroke="#39ff6a" stroke-width="3" opacity=".3"/></svg>
+  </div>
+
+  <div class="container">
+    <div class="course-hero-grid" style="align-items:start;">
+      <div>
+        <div class="section-head" data-reveal="up">
+          <span class="eyebrow" data-i18n="coursesTitle">Kurslar</span>
+          <h2 data-i18n="courseNames.cyber">Kiber Xavfsizlik</h2>
+        </div>
+        <div class="module-grid" data-render="modules" data-course="cyber"></div>
+      </div>
+
+      <div class="price-box" data-reveal="right">
+        <span class="eyebrow" style="margin-inline:auto;justify-content:center;" data-i18n="courseDetail.priceTitle">Kurs narxi</span>
+        <div class="amount">450 000</div>
+        <div class="duration"><span data-i18n="durations.cyber">12 oy</span></div>
+        <ul data-render="priceIncludes"></ul>
+        <a href="#/register" class="btn btn-primary btn-block" data-i18n="courseDetail.enroll">Ro'yxatdan o'tish</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<div id="page-web" class="page" hidden>
+<section class="course-hero">
+  <div class="deco spin" style="top:8%;left:4%;width:50px;height:50px;animation-duration:20s;">
+    <svg viewBox="0 0 100 100"><polygon points="50,4 90,27 90,73 50,96 10,73 10,27" fill="none" stroke="#39ff6a" stroke-width="3" opacity=".3"/></svg>
+  </div>
+  <div class="deco float" style="top:14%;right:8%;width:40px;height:40px;animation-duration:6.5s;">
+    <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="#00e5ff" stroke-width="4" opacity=".35"/></svg>
+  </div>
+  <div class="deco pulse-d" style="bottom:10%;left:8%;width:30px;height:30px;animation-duration:4s;">
+    <svg viewBox="0 0 100 100"><rect x="10" y="10" width="80" height="80" rx="14" fill="#39ff6a" opacity=".2"/></svg>
+  </div>
+
+  <div class="container">
+    <a href="#/courses" class="eyebrow" style="margin-bottom:20px;cursor:pointer;" data-i18n="courseDetail.backLink">← Barcha kurslarga qaytish</a>
+
+    <div class="course-hero-grid">
+      <div data-reveal="left">
+        <h1 style="font-family:var(--font-display);font-size:clamp(2.2rem,5vw,3.8rem);font-weight:700;letter-spacing:-.02em;" data-i18n="courseNames.web">Web dasturlash</h1>
+        <p class="lead" style="margin-top:18px;color:var(--text-dim);font-size:1.05rem;max-width:55ch;" data-i18n="courseDesc.web">Tarmoq xavfsizligi, parollar, shifrlash va raqamli himoya asoslari.</p>
+        <div class="hero-stats" style="margin-top:36px;">
+          <div class="stat"><b data-i18n="durations.web">9 oy</b><span data-i18n="form.course">Davomiyligi</span></div>
+          <div class="stat"><b>450 000</b><span data-i18n="priceLabel">Narx</span></div>
+          <div class="stat"><b>4</b><span data-i18n="courseDetail.moduleLabel">Modul</span></div>
+        </div>
+      </div>
+
+      <div class="hero-3d" style="height:340px;" data-reveal="right">
+        <div class="orbit o1"></div>
+        <div class="orbit o2"></div>
+        <div class="scene" style="width:280px;height:280px;">
+          <div class="hex-3d">
+            <svg viewBox="0 0 420 420" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="hexGrad_web" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#39ff6a"/>
+                  <stop offset="1" stop-color="#00e5ff"/>
+                </linearGradient>
+              </defs>
+              <polygon points="210,18 370,108 370,312 210,402 50,312 50,108" fill="none" stroke="url(#hexGrad_web)" stroke-width="6" opacity=".9"/>
+              <path d="M170 140 L130 210 L170 280" fill="none" stroke="#39ff6a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M250 140 L290 210 L250 280" fill="none" stroke="#00e5ff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M232 130 L188 290" fill="none" stroke="#39ff6a" stroke-width="5" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MODULES ============ -->
+<section style="background:var(--bg-soft);">
+  <div class="deco float" style="top:6%;right:6%;width:44px;height:44px;animation-duration:7s;">
+    <svg viewBox="0 0 100 100"><polygon points="50,4 90,27 90,73 50,96 10,73 10,27" fill="none" stroke="#00e5ff" stroke-width="3" opacity=".3"/></svg>
+  </div>
+  <div class="deco spin" style="bottom:8%;left:5%;width:38px;height:38px;animation-duration:18s;animation-direction:reverse;">
+    <svg viewBox="0 0 100 100"><rect x="15" y="15" width="70" height="70" rx="14" fill="none" stroke="#39ff6a" stroke-width="3" opacity=".3"/></svg>
+  </div>
+
+  <div class="container">
+    <div class="course-hero-grid" style="align-items:start;">
+      <div>
+        <div class="section-head" data-reveal="up">
+          <span class="eyebrow" data-i18n="coursesTitle">Kurslar</span>
+          <h2 data-i18n="courseNames.web">Web dasturlash</h2>
+        </div>
+        <div class="module-grid" data-render="modules" data-course="web"></div>
+      </div>
+
+      <div class="price-box" data-reveal="right">
+        <span class="eyebrow" style="margin-inline:auto;justify-content:center;" data-i18n="courseDetail.priceTitle">Kurs narxi</span>
+        <div class="amount">450 000</div>
+        <div class="duration"><span data-i18n="durations.web">9 oy</span></div>
+        <ul data-render="priceIncludes"></ul>
+        <a href="#/register" class="btn btn-primary btn-block" data-i18n="courseDetail.enroll">Ro'yxatdan o'tish</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<div id="page-itkids" class="page" hidden>
+<section class="course-hero">
+  <div class="deco spin" style="top:8%;left:4%;width:50px;height:50px;animation-duration:20s;">
+    <svg viewBox="0 0 100 100"><polygon points="50,4 90,27 90,73 50,96 10,73 10,27" fill="none" stroke="#39ff6a" stroke-width="3" opacity=".3"/></svg>
+  </div>
+  <div class="deco float" style="top:14%;right:8%;width:40px;height:40px;animation-duration:6.5s;">
+    <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="#00e5ff" stroke-width="4" opacity=".35"/></svg>
+  </div>
+  <div class="deco pulse-d" style="bottom:10%;left:8%;width:30px;height:30px;animation-duration:4s;">
+    <svg viewBox="0 0 100 100"><rect x="10" y="10" width="80" height="80" rx="14" fill="#39ff6a" opacity=".2"/></svg>
+  </div>
+
+  <div class="container">
+    <a href="#/courses" class="eyebrow" style="margin-bottom:20px;cursor:pointer;" data-i18n="courseDetail.backLink">← Barcha kurslarga qaytish</a>
+
+    <div class="course-hero-grid">
+      <div data-reveal="left">
+        <h1 style="font-family:var(--font-display);font-size:clamp(2.2rem,5vw,3.8rem);font-weight:700;letter-spacing:-.02em;" data-i18n="courseNames.itkids">IT Kids</h1>
+        <p class="lead" style="margin-top:18px;color:var(--text-dim);font-size:1.05rem;max-width:55ch;" data-i18n="courseDesc.itkids">Tarmoq xavfsizligi, parollar, shifrlash va raqamli himoya asoslari.</p>
+        <div class="hero-stats" style="margin-top:36px;">
+          <div class="stat"><b data-i18n="durations.itkids">4 oy</b><span data-i18n="form.course">Davomiyligi</span></div>
+          <div class="stat"><b>450 000</b><span data-i18n="priceLabel">Narx</span></div>
+          <div class="stat"><b>4</b><span data-i18n="courseDetail.moduleLabel">Modul</span></div>
+        </div>
+      </div>
+
+      <div class="hero-3d" style="height:340px;" data-reveal="right">
+        <div class="orbit o1"></div>
+        <div class="orbit o2"></div>
+        <div class="scene" style="width:280px;height:280px;">
+          <div class="hex-3d">
+            <svg viewBox="0 0 420 420" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="hexGrad_itkids" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#39ff6a"/>
+                  <stop offset="1" stop-color="#00e5ff"/>
+                </linearGradient>
+              </defs>
+              <polygon points="210,18 370,108 370,312 210,402 50,312 50,108" fill="none" stroke="url(#hexGrad_itkids)" stroke-width="6" opacity=".9"/>
+              <rect x="130" y="130" width="70" height="70" rx="10" fill="none" stroke="#39ff6a" stroke-width="5"/>
+              <rect x="220" y="130" width="70" height="70" rx="10" fill="none" stroke="#00e5ff" stroke-width="5"/>
+              <rect x="130" y="220" width="70" height="70" rx="10" fill="none" stroke="#00e5ff" stroke-width="5"/>
+              <rect x="220" y="220" width="70" height="70" rx="10" fill="none" stroke="#39ff6a" stroke-width="5"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MODULES ============ -->
+<section style="background:var(--bg-soft);">
+  <div class="deco float" style="top:6%;right:6%;width:44px;height:44px;animation-duration:7s;">
+    <svg viewBox="0 0 100 100"><polygon points="50,4 90,27 90,73 50,96 10,73 10,27" fill="none" stroke="#00e5ff" stroke-width="3" opacity=".3"/></svg>
+  </div>
+  <div class="deco spin" style="bottom:8%;left:5%;width:38px;height:38px;animation-duration:18s;animation-direction:reverse;">
+    <svg viewBox="0 0 100 100"><rect x="15" y="15" width="70" height="70" rx="14" fill="none" stroke="#39ff6a" stroke-width="3" opacity=".3"/></svg>
+  </div>
+
+  <div class="container">
+    <div class="course-hero-grid" style="align-items:start;">
+      <div>
+        <div class="section-head" data-reveal="up">
+          <span class="eyebrow" data-i18n="coursesTitle">Kurslar</span>
+          <h2 data-i18n="courseNames.itkids">IT Kids</h2>
+        </div>
+        <div class="module-grid" data-render="modules" data-course="itkids"></div>
+      </div>
+
+      <div class="price-box" data-reveal="right">
+        <span class="eyebrow" style="margin-inline:auto;justify-content:center;" data-i18n="courseDetail.priceTitle">Kurs narxi</span>
+        <div class="amount">450 000</div>
+        <div class="duration"><span data-i18n="durations.itkids">4 oy</span></div>
+        <ul data-render="priceIncludes"></ul>
+        <a href="#/register" class="btn btn-primary btn-block" data-i18n="courseDetail.enroll">Ro'yxatdan o'tish</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<div id="page-ai" class="page" hidden>
+<section class="course-hero">
+  <div class="deco spin" style="top:8%;left:4%;width:50px;height:50px;animation-duration:20s;">
+    <svg viewBox="0 0 100 100"><polygon points="50,4 90,27 90,73 50,96 10,73 10,27" fill="none" stroke="#39ff6a" stroke-width="3" opacity=".3"/></svg>
+  </div>
+  <div class="deco float" style="top:14%;right:8%;width:40px;height:40px;animation-duration:6.5s;">
+    <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="#00e5ff" stroke-width="4" opacity=".35"/></svg>
+  </div>
+  <div class="deco pulse-d" style="bottom:10%;left:8%;width:30px;height:30px;animation-duration:4s;">
+    <svg viewBox="0 0 100 100"><rect x="10" y="10" width="80" height="80" rx="14" fill="#39ff6a" opacity=".2"/></svg>
+  </div>
+
+  <div class="container">
+    <a href="#/courses" class="eyebrow" style="margin-bottom:20px;cursor:pointer;" data-i18n="courseDetail.backLink">← Barcha kurslarga qaytish</a>
+
+    <div class="course-hero-grid">
+      <div data-reveal="left">
+        <h1 style="font-family:var(--font-display);font-size:clamp(2.2rem,5vw,3.8rem);font-weight:700;letter-spacing:-.02em;" data-i18n="courseNames.ai">AI</h1>
+        <p class="lead" style="margin-top:18px;color:var(--text-dim);font-size:1.05rem;max-width:55ch;" data-i18n="courseDesc.ai">Tarmoq xavfsizligi, parollar, shifrlash va raqamli himoya asoslari.</p>
+        <div class="hero-stats" style="margin-top:36px;">
+          <div class="stat"><b data-i18n="durations.ai">2 oy</b><span data-i18n="form.course">Davomiyligi</span></div>
+          <div class="stat"><b>450 000</b><span data-i18n="priceLabel">Narx</span></div>
+          <div class="stat"><b>4</b><span data-i18n="courseDetail.moduleLabel">Modul</span></div>
+        </div>
+      </div>
+
+      <div class="hero-3d" style="height:340px;" data-reveal="right">
+        <div class="orbit o1"></div>
+        <div class="orbit o2"></div>
+        <div class="scene" style="width:280px;height:280px;">
+          <div class="hex-3d">
+            <svg viewBox="0 0 420 420" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="hexGrad_ai" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#39ff6a"/>
+                  <stop offset="1" stop-color="#00e5ff"/>
+                </linearGradient>
+              </defs>
+              <polygon points="210,18 370,108 370,312 210,402 50,312 50,108" fill="none" stroke="url(#hexGrad_ai)" stroke-width="6" opacity=".9"/>
+              <path d="M190 130a35 35 0 0 0-35 35v100a35 35 0 0 0 35 35h0a35 35 0 0 0 35-35V165a35 35 0 0 0-35-35Z" fill="none" stroke="#39ff6a" stroke-width="5"/>
+              <path d="M230 130a35 35 0 0 1 35 35v100a35 35 0 0 1-35 35h0" fill="none" stroke="#00e5ff" stroke-width="5"/>
+              <circle cx="155" cy="180" r="6" fill="#39ff6a"/>
+              <circle cx="265" cy="240" r="6" fill="#00e5ff"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MODULES ============ -->
+<section style="background:var(--bg-soft);">
+  <div class="deco float" style="top:6%;right:6%;width:44px;height:44px;animation-duration:7s;">
+    <svg viewBox="0 0 100 100"><polygon points="50,4 90,27 90,73 50,96 10,73 10,27" fill="none" stroke="#00e5ff" stroke-width="3" opacity=".3"/></svg>
+  </div>
+  <div class="deco spin" style="bottom:8%;left:5%;width:38px;height:38px;animation-duration:18s;animation-direction:reverse;">
+    <svg viewBox="0 0 100 100"><rect x="15" y="15" width="70" height="70" rx="14" fill="none" stroke="#39ff6a" stroke-width="3" opacity=".3"/></svg>
+  </div>
+
+  <div class="container">
+    <div class="course-hero-grid" style="align-items:start;">
+      <div>
+        <div class="section-head" data-reveal="up">
+          <span class="eyebrow" data-i18n="coursesTitle">Kurslar</span>
+          <h2 data-i18n="courseNames.ai">AI</h2>
+        </div>
+        <div class="module-grid" data-render="modules" data-course="ai"></div>
+      </div>
+
+      <div class="price-box" data-reveal="right">
+        <span class="eyebrow" style="margin-inline:auto;justify-content:center;" data-i18n="courseDetail.priceTitle">Kurs narxi</span>
+        <div class="amount">450 000</div>
+        <div class="duration"><span data-i18n="durations.ai">2 oy</span></div>
+        <ul data-render="priceIncludes"></ul>
+        <a href="#/register" class="btn btn-primary btn-block" data-i18n="courseDetail.enroll">Ro'yxatdan o'tish</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<footer>
+  <div class="container">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a href="#/" class="brand">
+          <span class="brand-mark">
+            <svg viewBox="0 0 100 100" width="40" height="40">
+              <polygon points="50,4 90,27 90,73 50,96 10,73 10,27" fill="none" stroke="#39ff6a" stroke-width="4"/>
+              <rect x="30" y="34" width="40" height="26" rx="10" fill="#39ff6a" opacity=".15" stroke="#39ff6a" stroke-width="3"/>
+              <circle cx="40" cy="47" r="4" fill="#39ff6a"/>
+              <circle cx="60" cy="47" r="4" fill="#39ff6a"/>
+            </svg>
+          </span>
+          <span>CyberKids<small>IT&nbsp;SCHOOL</small></span>
+        </a>
+        <p data-i18n="footer.desc">9–17 yoshdagi bolalar uchun zamonaviy IT ta'lim markazi.</p>
+      </div>
+      <div class="foot-col">
+        <h5 data-i18n="footer.links">Havolalar</h5>
+        <ul>
+          <li><a href="#about" data-i18n="nav.about">Biz haqimizda</a></li>
+          <li><a href="#skills" data-i18n="nav.skills">Ko'nikmalar</a></li>
+          <li><a href="#mentors" data-i18n="nav.mentors">Ustozlar</a></li>
+          <li><a href="#faq" data-i18n="nav.faq">Savollar</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h5 data-i18n="footer.coursesCol">Kurslar</h5>
+        <ul>
+          <li><a href="#/cyber" data-i18n="courseNames.cyber">Kiber Xavfsizlik</a></li>
+          <li><a href="#/web" data-i18n="courseNames.web">Web dasturlash</a></li>
+          <li><a href="#/itkids" data-i18n="courseNames.itkids">IT Kids</a></li>
+          <li><a href="#/ai" data-i18n="courseNames.ai">AI</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h5 data-i18n="footer.contactsCol">Aloqa</h5>
+        <ul>
+          <li><a href="tel:+998993492222">+998-95-868-72-02</a></li>
+          <li><span data-i18n="contact.addrVal">Gʻijduvon, Buxoro viloyati, O'zbekiston</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 CyberKids IT academy — <span data-i18n="footer.rights">Barcha huquqlar himoyalangan</span></span>
+      <span data-i18n="footer.designed">Tomonidan ishlab chiqilgan: CberKids IT academy </span>
+    </div>
+  </div>
+</footer>
+
+
+<script>
+/* =========================================================
+   CyberKids IT School — i18n translations (UZ/RU/EN/ES/FR/ID)
+   ========================================================= */
+
+const I18N = {
+uz: {
+  flag: "🇺🇿", label: "O'zbek",
+  nav: { home: "Bosh sahifa", about: "Biz haqimizda", courses: "Kurslar", skills: "Ko'nikmalar", mentors: "Ustozlar", certs: "Sertifikatlar", reviews: "Fikrlar", faq: "Savollar", register: "Ro'yxatdan o'tish" },
+  hero: {
+    tag: "9–17 YOSH UCHUN IT MAKTABI",
+    title: "Kelajakni <span class='accent'>CyberKids</span> bilan yarating!",
+    lead: "Farzandingiz dasturlash, kiber xavfsizlik va sun'iy intellekt asoslarini o'rganib, kelajak kasblariga tayyor bo'ladi.",
+    cta1: "Kursga yozilish",
+    cta2: "Kurslarni ko'rish",
+    stat1: "O'quvchilar", stat2: "Bitiruvchilar", stat3: "Mentorlar"
+  },
+  marquee: ["Kiber xavfsizlik", "Web dasturlash", "IT Kids", "Sun'iy intellekt", "Scratch & Python", "Robototexnika asoslari", "Mantiqiy fikrlash", "Loyihalar himoyasi"],
+  about: {
+    eyebrow: "Biz haqimizda",
+    title: "9 yoshdan IT olamiga birinchi qadam",
+    text: "CyberKids — Online IT akademiya. Bizning maqsadimiz — bolalarni nafaqat dasturlashga, balki kelajak uchun zarur fikrlash ko'nikmalariga ham o'rgatish.",
+    points: ["Amaliyot asosida o'qitish", "Kichik guruhlar, individual yondashuv", "Har bir o'quvchiga shaxsiy ustoz", "Yakuniy loyiha va sertifikat"]
+  },
+  advTitle: "Afzalliklarimiz",
+  advSub: "Nima uchun ota-onalar bizni tanlaydi",
+  adv: [
+    { t: "Sifatli ta'lim", d: "Zamonaviy dastur va xalqaro standartlarga mos o'quv materiallari." },
+    { t: "Malakali mentorlar", d: "Tajribali, bolalar bilan ishlash mahoratiga ega o'qituvchilar." },
+    { t: "Yordamchi shaxsiy ustozlar", d: "Har bir o'quvchiga individual yordam va nazorat." },
+    { t: "Maxsus kuchli sertifikat", d: "Loyiha himoyasidan so'ng xalqaro darajadagi sertifikat." }
+  ],
+  coursesTitle: "Kurslar",
+  coursesSub: "Har bir kurs bosqichma-bosqich, amaliyot bilan",
+  courseNames: { cyber: "Kiber Xavfsizlik", web: "Web dasturlash", itkids: "IT Kids", ai: "AI (Sun'iy intellekt)" },
+  courseDesc: {
+    cyber: "Tarmoq xavfsizligi, parollar, shifrlash va raqamli himoya asoslari.",
+    web: "HTML, CSS, JavaScript va zamonaviy web saytlar yaratish.",
+    itkids: "Kompyuter savodxonligi, Scratch va mantiqiy loyihalar.",
+    ai: "Sun'iy intellekt asoslari va ChatGPT bilan ishlash."
+  },
+  durations: { cyber: "12 oy", web: "9 oy", itkids: "4 oy", ai: "2 oy" },
+  priceLabel: "Narx", priceAll: "Barcha kurslar narxi: 450 000 so'm / oy",
+  more: "Batafsil",
+  skillsTitle: "Farzandlar kelajak ko'nikmalarini rivojlantirish",
+  skillsSub: "Har bir darsda bola yangi ko'nikma egallaydi",
+  skills: ["Mas'uliyat", "Mantiqiy fikrlash", "Kreativ fikrlash", "Diqqatni jamlash", "O'ziga ishonch", "Yetakchilik", "Jamoada ishlash", "Omma oldida gapirish"],
+  mentorsTitle: "Ustozlar",
+  mentorsSub: "Bizning mutaxassislar",
+  mentors: [
+    { n: "Abdurahmonov Jaloliddin", r: "Web dasturlash mentori", d: "5 yillik tajriba, JavaScript va React bo'yicha mutaxassis." },
+    { n: "Xumoyun Eshtemirov", r: "Kiber xavfsizlik mentori", d: "Tarmoq xavfsizligi bo'yicha sertifikatlangan mutaxassis." },
+    { n: "Raxmatullayev Sultonali", r: "AI mentori", d: "Sun'iy intellekt va ma'lumotlar tahlili bo'yicha mutaxassis." },
+    { n: "Jamshid Oydinov", r: "IT Kids mentori", d: "Kichik yoshdagi bolalar bilan ishlash bo'yicha tajribali mutaxassis." }
+  ],
+  certsTitle: "Sertifikatlar",
+  certsSub: "O'quvchilarimizning yutuqlari rasmiy sertifikat bilan tasdiqlanadi",
+  certOpts: [
+    { t: "Kurs yakuni sertifikati", d: "Har bir kursni muvaffaqiyatli tugatgan o'quvchiga beriladi." },
+    { t: "Loyiha himoyasi sertifikati", d: "Yakuniy loyihani himoya qilgan o'quvchilarga maxsus sertifikat topshiriladi." }
+  ],
+  reviewsTitle: "O'quvchilar fikri",
+  reviewsSub: "Bizning kichik dasturchilarimiz nima deydi",
+  parentsTitle: "Ota-onalar fikri",
+  parentsSub: "Farzandlarining o'zgarishi haqida ota-onalar fikri",
+  faqTitle: "Ko'p beriladigan savollar",
+  faqSub: "Sizni qiziqtirgan savollarga javoblar",
+  faq: [
+    { q: "Necha yoshdan olasizlar?", a: "Bizning kurslarimiz 9 yoshdan 17 yoshgacha bo'lgan o'quvchilar uchun mo'ljallangan." },
+    { q: "Darslar qanday o'tkaziladi?", a: "Darslar kichik guruhlarda, amaliyot asosida, zamonaviy uskunalar yordamida o'tkaziladi." },
+    { q: "Farzandim dasturlashni boshlashi uchun qandaydir bilimlar kerakmi?", a: "Yo'q, hech qanday oldindan bilim talab qilinmaydi. Biz noldan o'rgatamiz." },
+    { q: "Farzandim darsni tushunmasa nima bo'ladi?", a: "Har bir o'quvchiga shaxsiy yordamchi ustoz biriktiriladi, u qo'shimcha tushuntiradi." },
+    { q: "Farzandim bu kursdan keyin nima qila oladi?", a: "O'z loyihalarini yaratishi, sayt qurishi, dasturlash asoslarini bilishi va kelajakda IT sohasida davom ettirishi mumkin." }
+  ],
+  registerTitle: "Ro'yxatdan o'tish",
+  registerSub: "Bolangizni kelajak sari birinchi qadamini bosishga yordam bering",
+  form: { name: "Farzandingiz ismi", age: "Yoshi", parent: "Ota-ona ismi", phone: "Telefon raqami", course: "Kursni tanlang", submit: "Yuborish" },
+  contact: { phone: "Telefon", address: "Manzil", addrVal: "Online", workTime: "Ish vaqti", workVal: "Dushanba – Shanba, 09:00 – 22:00" },
+  footer: { desc: "9–17 yoshdagi bolalar uchun zamonaviy IT ta'lim markazi.", links: "Havolalar", coursesCol: "Kurslar", contactsCol: "Aloqa", rights: "Barcha huquqlar himoyalangan", designed: "Tomonidan ishlab chiqilgan: CberKids IT academy" },
+  courseDetail: {
+    backLink: "← Barcha kurslarga qaytish",
+    moduleLabel: "Modul",
+    priceTitle: "Kurs narxi",
+    priceIncludes: ["Barcha darslik materiallari", "Shaxsiy mentor yordami", "Yakuniy loyiha himoyasi", "Sertifikat berilishi"],
+    enroll: "Ro'yxatdan o'tish",
+    modules: {
+      cyber: [
+        { t: "Raqamli xavfsizlik asoslari", items: ["Internetdan xavfsiz foydalanish", "Kuchli parollar yaratish", "Fishing va firibgarlikni aniqlash", "Maxfiylik sozlamalari"] },
+        { t: "Tarmoq va shifrlash", items: ["Kompyuter tarmoqlari asoslari", "VPN va xavfsiz ulanish", "Shifrlash usullari", "Ma'lumotlarni himoyalash"] },
+        { t: "Etik xakerlik kirish", items: ["Zaiflliklarni aniqlash", "Xavfsizlik testlash asoslari", "Virtual laboratoriya mashqlari", "Xavfsizlik vositalari"] },
+        { t: "Amaliy loyiha", items: ["Xavfsizlik auditini bajarish", "Hisobot tayyorlash", "Loyiha himoyasi", "Sertifikat olish"] }
+      ],
+      web: [
+        { t: "HTML va CSS asoslari", items: ["Veb-sahifa tuzilishi", "CSS bilan dizayn", "Responsive dizayn", "Birinchi shaxsiy sahifa"] },
+        { t: "JavaScript dasturlash", items: ["O'zgaruvchilar va funksiyalar", "DOM bilan ishlash", "Interaktiv elementlar", "Kichik o'yinlar yaratish"] },
+        { t: "Zamonaviy veb-texnologiyalar", items: ["Frameworklar bilan tanishish", "API bilan ishlash", "Ma'lumotlar bazasi asoslari", "Saytni joylashtirish"] },
+        { t: "Yakuniy loyiha", items: ["To'liq veb-sayt yaratish", "Portfolio tayyorlash", "Loyiha himoyasi", "Sertifikat olish"] }
+      ],
+      itkids: [
+        { t: "Kompyuter savodxonligi", items: ["Kompyuter bilan tanishish", "Fayllar va papkalar", "Internetdan foydalanish", "Xavfsiz onlayn xulq-atvor"] },
+        { t: "Scratch dasturlash", items: ["Blok asosidagi dasturlash", "Animatsiyalar yaratish", "Oddiy o'yinlar tuzish", "Mantiqiy fikrlash mashqlari"] },
+        { t: "Kreativ loyihalar", items: ["Multimedia loyihalar", "Hikoya va animatsiya", "Jamoaviy loyihalar", "Taqdimot tayyorlash"] },
+        { t: "Yakuniy ko'rgazma", items: ["Loyihani yakunlash", "Klassdoshlar oldida taqdimot", "Fikr-mulohaza olish", "Sertifikat olish"] }
+      ],
+      ai: [
+        { t: "Sun'iy intellekt asoslari", items: ["AI nima va qanday ishlaydi", "Mashinaviy o'qitish tushunchasi", "AI hayotimizda", "Etika va AI"] },
+        { t: "ChatGPT va AI vositalari", items: ["Prompt yozish san'ati", "AI yordamida matn yozish", "Rasm generatsiyasi", "AI bilan o'qish va izlanish"] },
+        { t: "AI yordamida loyihalar", items: ["Chatbot yaratish asoslari", "AI bilan kod yozish", "Ma'lumotlarni tahlil qilish", "Kreativ AI loyihalar"] },
+        { t: "Yakuniy taqdimot", items: ["AI loyihasini yakunlash", "Taqdimot tayyorlash", "Loyiha himoyasi", "Sertifikat olish"] }
+      ]
+    }
+  }
+},
+
+ru: {
+  flag: "🇷🇺", label: "Русский",
+  nav: { home: "Главная", about: "О нас", courses: "Курсы", skills: "Навыки", mentors: "Менторы", certs: "Сертификаты", reviews: "Отзывы", faq: "Вопросы", register: "Регистрация" },
+  hero: {
+    tag: "IT-ШКОЛА ДЛЯ ДЕТЕЙ 9–17 ЛЕТ",
+    title: "Создавайте будущее с <span class='accent'>CyberKids</span>!",
+    lead: "Ваш ребёнок освоит программирование, кибербезопасность и основы искусственного интеллекта и будет готов к профессиям будущего.",
+    cta1: "Записаться на курс",
+    cta2: "Смотреть курсы",
+    stat1: "Учеников", stat2: "Выпускников", stat3: "Менторов"
+  },
+  marquee: ["Кибербезопасность", "Веб-разработка", "IT Kids", "Искусственный интеллект", "Scratch & Python", "Основы робототехники", "Логическое мышление", "Защита проектов"],
+  about: {
+    eyebrow: "О нас",
+    title: "Первый шаг в мир IT с 9 лет",
+    text: "CyberKids — современная IT-академия в Гиждуване. Наша цель — научить детей не только программированию, но и важным навыкам мышления для будущего.",
+    points: ["Обучение через практику", "Маленькие группы, индивидуальный подход", "Личный наставник для каждого", "Финальный проект и сертификат"]
+  },
+  advTitle: "Наши преимущества",
+  advSub: "Почему родители выбирают нас",
+  adv: [
+    { t: "Качественное образование", d: "Современная программа и материалы по международным стандартам." },
+    { t: "Квалифицированные менторы", d: "Опытные преподаватели, умеющие работать с детьми." },
+    { t: "Личные наставники", d: "Индивидуальная поддержка для каждого ученика." },
+    { t: "Сильный сертификат", d: "Международный сертификат после защиты проекта." }
+  ],
+  coursesTitle: "Курсы",
+  coursesSub: "Каждый курс — поэтапно, с практикой",
+  courseNames: { cyber: "Кибербезопасность", web: "Веб-разработка", itkids: "IT Kids", ai: "ИИ (искусственный интеллект)" },
+  courseDesc: {
+    cyber: "Сетевая безопасность, пароли, шифрование и основы цифровой защиты.",
+    web: "HTML, CSS, JavaScript и создание современных сайтов.",
+    itkids: "Компьютерная грамотность, Scratch и логические проекты.",
+    ai: "Основы искусственного интеллекта и работа с ChatGPT."
+  },
+  durations: { cyber: "12 мес", web: "9 мес", itkids: "4 мес", ai: "2 мес" },
+  priceLabel: "Цена", priceAll: "Стоимость всех курсов: 450 000 сум / мес",
+  more: "Подробнее",
+  skillsTitle: "Развитие навыков будущего у детей",
+  skillsSub: "На каждом занятии ребёнок получает новый навык",
+  skills: ["Ответственность", "Логическое мышление", "Креативное мышление", "Концентрация", "Уверенность в себе", "Лидерство", "Командная работа", "Публичные выступления"],
+  mentorsTitle: "Менторы",
+  mentorsSub: "Специалисты, которые любят работать с детьми",
+  mentors: [
+    { n: "Азиз Каримов", r: "Ментор веб-разработки", d: "5 лет опыта, специалист по JavaScript и React." },
+    { n: "Дилноза Юсупова", r: "Ментор кибербезопасности", d: "Сертифицированный специалист по сетевой безопасности." },
+    { n: "Жасур Тошев", r: "Ментор ИИ", d: "Преподаватель по искусственному интеллекту и анализу данных." },
+    { n: "Мадина Расулова", r: "Ментор IT Kids", d: "Опытный педагог по работе с младшими школьниками." }
+  ],
+  certsTitle: "Сертификаты",
+  certsSub: "Достижения наших учеников подтверждаются официальным сертификатом",
+  certOpts: [
+    { t: "Сертификат об окончании курса", d: "Выдаётся ученику, успешно завершившему курс." },
+    { t: "Сертификат за защиту проекта", d: "Специальный сертификат за защиту финального проекта." }
+  ],
+  reviewsTitle: "Отзывы учеников",
+  reviewsSub: "Что говорят наши маленькие программисты",
+  parentsTitle: "Отзывы родителей",
+  parentsSub: "Мнение родителей об изменениях их детей",
+  faqTitle: "Часто задаваемые вопросы",
+  faqSub: "Ответы на интересующие вас вопросы",
+  faq: [
+    { q: "С какого возраста принимаете?", a: "Наши курсы предназначены для детей от 9 до 17 лет." },
+    { q: "Как проходят занятия?", a: "Занятия проходят в небольших группах, на практике, с современным оборудованием." },
+    { q: "Нужны ли какие-то знания, чтобы начать программирование?", a: "Нет, никаких предварительных знаний не требуется. Мы учим с нуля." },
+    { q: "Что если ребёнок не понимает урок?", a: "За каждым учеником закреплён личный наставник, который дополнительно объясняет материал." },
+    { q: "Что сможет делать ребёнок после курса?", a: "Создавать свои проекты, сайты, знать основы программирования и продолжать развитие в IT." }
+  ],
+  registerTitle: "Регистрация",
+  registerSub: "Помогите своему ребёнку сделать первый шаг в будущее",
+  form: { name: "Имя ребёнка", age: "Возраст", parent: "Имя родителя", phone: "Номер телефона", course: "Выберите курс", submit: "Отправить" },
+  contact: { phone: "Телефон", address: "Адрес", addrVal: "Гиждуван, Бухарская область, Узбекистан", workTime: "Время работы", workVal: "Понедельник – Субота, 09:00 – 19:00" },
+  footer: { desc: "Современный IT-центр для детей 9–17 лет.", links: "Ссылки", coursesCol: "Курсы", contactsCol: "Контакты", rights: "Все права защищены", designed: "Разработано: EzguTech, Гиждуван" },
+  courseDetail: {
+    backLink: "← Назад ко всем курсам",
+    moduleLabel: "Модуль",
+    priceTitle: "Стоимость курса",
+    priceIncludes: ["Все учебные материалы", "Поддержка личного наставника", "Защита итогового проекта", "Выдача сертификата"],
+    enroll: "Записаться",
+    modules: {
+      cyber: [
+        { t: "Основы цифровой безопасности", items: ["Безопасное использование интернета", "Создание надёжных паролей", "Распознавание фишинга и обмана", "Настройки конфиденциальности"] },
+        { t: "Сети и шифрование", items: ["Основы компьютерных сетей", "VPN и безопасное подключение", "Методы шифрования", "Защита данных"] },
+        { t: "Введение в этичный хакинг", items: ["Поиск уязвимостей", "Основы тестирования безопасности", "Упражнения в виртуальной лаборатории", "Инструменты безопасности"] },
+        { t: "Практический проект", items: ["Проведение аудита безопасности", "Подготовка отчёта", "Защита проекта", "Получение сертификата"] }
+      ],
+      web: [
+        { t: "Основы HTML и CSS", items: ["Структура веб-страницы", "Дизайн с CSS", "Адаптивный дизайн", "Первая личная страница"] },
+        { t: "Программирование на JavaScript", items: ["Переменные и функции", "Работа с DOM", "Интерактивные элементы", "Создание мини-игр"] },
+        { t: "Современные веб-технологии", items: ["Знакомство с фреймворками", "Работа с API", "Основы баз данных", "Размещение сайта"] },
+        { t: "Итоговый проект", items: ["Создание полного сайта", "Подготовка портфолио", "Защита проекта", "Получение сертификата"] }
+      ],
+      itkids: [
+        { t: "Компьютерная грамотность", items: ["Знакомство с компьютером", "Файлы и папки", "Использование интернета", "Безопасное поведение онлайн"] },
+        { t: "Программирование на Scratch", items: ["Блочное программирование", "Создание анимаций", "Создание простых игр", "Упражнения на логику"] },
+        { t: "Творческие проекты", items: ["Мультимедийные проекты", "История и анимация", "Командные проекты", "Подготовка презентации"] },
+        { t: "Итоговая выставка", items: ["Завершение проекта", "Презентация перед классом", "Получение отзывов", "Получение сертификата"] }
+      ],
+      ai: [
+        { t: "Основы искусственного интеллекта", items: ["Что такое AI и как он работает", "Понятие машинного обучения", "AI в нашей жизни", "Этика и AI"] },
+        { t: "ChatGPT и инструменты AI", items: ["Искусство написания промптов", "Написание текстов с AI", "Генерация изображений", "Обучение с помощью AI"] },
+        { t: "Проекты с использованием AI", items: ["Основы создания чат-бота", "Написание кода с AI", "Анализ данных", "Творческие AI-проекты"] },
+        { t: "Итоговая презентация", items: ["Завершение AI-проекта", "Подготовка презентации", "Защита проекта", "Получение сертификата"] }
+      ]
+    }
+  }
+},
+
+en: {
+  flag: "🇬🇧", label: "English",
+  nav: { home: "Home", about: "About", courses: "Courses", skills: "Skills", mentors: "Mentors", certs: "Certificates", reviews: "Reviews", faq: "FAQ", register: "Register" },
+  hero: {
+    tag: "IT SCHOOL FOR AGES 9–17",
+    title: "Build the future with <span class='accent'>CyberKids</span>!",
+    lead: "Your child will learn programming, cybersecurity, and the basics of artificial intelligence — ready for the careers of tomorrow.",
+    cta1: "Enroll now",
+    cta2: "View courses",
+    stat1: "Students", stat2: "Graduates", stat3: "Mentors"
+  },
+  marquee: ["Cybersecurity", "Web Development", "IT Kids", "Artificial Intelligence", "Scratch & Python", "Robotics basics", "Logical thinking", "Project defense"],
+  about: {
+    eyebrow: "About us",
+    title: "The first step into IT from age 9",
+    text: "CyberKids is a modern IT academy located in Gijduvan. Our goal is to teach children not only programming, but also the thinking skills they'll need for the future.",
+    points: ["Hands-on, practice-based learning", "Small groups, individual approach", "A personal mentor for every student", "Final project and certificate"]
+  },
+  advTitle: "Our Advantages",
+  advSub: "Why parents choose us",
+  adv: [
+    { t: "Quality Education", d: "A modern curriculum aligned with international standards." },
+    { t: "Qualified Mentors", d: "Experienced teachers skilled at working with children." },
+    { t: "Personal Tutors", d: "Individual support and guidance for every student." },
+    { t: "Powerful Certificate", d: "An internationally recognized certificate after project defense." }
+  ],
+  coursesTitle: "Courses",
+  coursesSub: "Every course, step by step, with real practice",
+  courseNames: { cyber: "Cyber Security", web: "Web Development", itkids: "IT Kids", ai: "AI (Artificial Intelligence)" },
+  courseDesc: {
+    cyber: "Network security, passwords, encryption and digital protection basics.",
+    web: "HTML, CSS, JavaScript and building modern websites.",
+    itkids: "Computer literacy, Scratch, and logic-based projects.",
+    ai: "AI fundamentals and working with ChatGPT."
+  },
+  durations: { cyber: "12 months", web: "9 months", itkids: "4 months", ai: "2 months" },
+  priceLabel: "Price", priceAll: "All courses price: 450,000 UZS / month",
+  more: "Learn more",
+  skillsTitle: "Developing Future Skills in Children",
+  skillsSub: "Every lesson gives the child a new skill",
+  skills: ["Responsibility", "Logical thinking", "Creative thinking", "Focus", "Self-confidence", "Leadership", "Teamwork", "Public speaking"],
+  mentorsTitle: "Mentors",
+  mentorsSub: "Specialists who love working with kids",
+  mentors: [
+    { n: "Aziz Karimov", r: "Web Development Mentor", d: "5 years of experience, specialist in JavaScript and React." },
+    { n: "Dilnoza Yusupova", r: "Cybersecurity Mentor", d: "Certified specialist in network security." },
+    { n: "Jasur Toshev", r: "AI Mentor", d: "Teacher of artificial intelligence and data analysis." },
+    { n: "Madina Rasulova", r: "IT Kids Mentor", d: "Experienced educator working with young children." }
+  ],
+  certsTitle: "Certificates",
+  certsSub: "Our students' achievements are confirmed by an official certificate",
+  certOpts: [
+    { t: "Course Completion Certificate", d: "Awarded to students who successfully complete a course." },
+    { t: "Project Defense Certificate", d: "A special certificate for students who defend their final project." }
+  ],
+  reviewsTitle: "Students' Reviews",
+  reviewsSub: "What our young programmers say",
+  parentsTitle: "Parents' Reviews",
+  parentsSub: "Parents share how their children have changed",
+  faqTitle: "Frequently Asked Questions",
+  faqSub: "Answers to the questions you care about",
+  faq: [
+    { q: "From what age do you accept students?", a: "Our courses are designed for children aged 9 to 17." },
+    { q: "How are the lessons conducted?", a: "Lessons are held in small groups, hands-on, using modern equipment." },
+    { q: "Does my child need prior knowledge to start programming?", a: "No, no prior knowledge is required. We teach from scratch." },
+    { q: "What if my child doesn't understand a lesson?", a: "Each student is assigned a personal mentor who provides extra explanation." },
+    { q: "What will my child be able to do after this course?", a: "Build their own projects and websites, understand programming fundamentals, and continue developing in IT." }
+  ],
+  registerTitle: "Register",
+  registerSub: "Help your child take the first step toward the future",
+  form: { name: "Child's name", age: "Age", parent: "Parent's name", phone: "Phone number", course: "Choose a course", submit: "Submit" },
+  contact: { phone: "Phone", address: "Address", addrVal: "Gijduvan, Bukhara region, Uzbekistan", workTime: "Working hours", workVal: "Monday – Saturday, 09:00 – 19:00" },
+  footer: { desc: "A modern IT center for children aged 9–17.", links: "Links", coursesCol: "Courses", contactsCol: "Contact", rights: "All rights reserved", designed: "Designed by EzguTech, Gijduvan" },
+  courseDetail: {
+    backLink: "← Back to all courses",
+    moduleLabel: "Module",
+    priceTitle: "Course Price",
+    priceIncludes: ["All learning materials", "Personal mentor support", "Final project defense", "Certificate awarded"],
+    enroll: "Register",
+    modules: {
+      cyber: [
+        { t: "Digital Safety Basics", items: ["Safe internet usage", "Creating strong passwords", "Recognizing phishing and scams", "Privacy settings"] },
+        { t: "Networks & Encryption", items: ["Computer network basics", "VPN and secure connections", "Encryption methods", "Data protection"] },
+        { t: "Intro to Ethical Hacking", items: ["Finding vulnerabilities", "Security testing basics", "Virtual lab exercises", "Security tools"] },
+        { t: "Hands-on Project", items: ["Performing a security audit", "Preparing a report", "Project defense", "Receiving the certificate"] }
+      ],
+      web: [
+        { t: "HTML & CSS Basics", items: ["Web page structure", "Designing with CSS", "Responsive design", "Your first personal page"] },
+        { t: "JavaScript Programming", items: ["Variables and functions", "Working with the DOM", "Interactive elements", "Building mini games"] },
+        { t: "Modern Web Technologies", items: ["Intro to frameworks", "Working with APIs", "Database basics", "Deploying a website"] },
+        { t: "Final Project", items: ["Building a complete website", "Preparing a portfolio", "Project defense", "Receiving the certificate"] }
+      ],
+      itkids: [
+        { t: "Computer Literacy", items: ["Getting to know computers", "Files and folders", "Using the internet", "Safe online behavior"] },
+        { t: "Scratch Programming", items: ["Block-based programming", "Creating animations", "Building simple games", "Logic exercises"] },
+        { t: "Creative Projects", items: ["Multimedia projects", "Story and animation", "Team projects", "Preparing a presentation"] },
+        { t: "Final Showcase", items: ["Completing the project", "Presenting to the class", "Receiving feedback", "Receiving the certificate"] }
+      ],
+      ai: [
+        { t: "AI Fundamentals", items: ["What is AI and how it works", "Concept of machine learning", "AI in everyday life", "Ethics and AI"] },
+        { t: "ChatGPT & AI Tools", items: ["The art of prompt writing", "Writing with AI assistance", "Image generation", "Learning with AI"] },
+        { t: "AI-Powered Projects", items: ["Chatbot basics", "Coding with AI", "Data analysis", "Creative AI projects"] },
+        { t: "Final Presentation", items: ["Finishing the AI project", "Preparing a presentation", "Project defense", "Receiving the certificate"] }
+      ]
+    }
+  }
+},
+
+es: {
+  flag: "🇪🇸", label: "Español",
+  nav: { home: "Inicio", about: "Nosotros", courses: "Cursos", skills: "Habilidades", mentors: "Mentores", certs: "Certificados", reviews: "Opiniones", faq: "Preguntas", register: "Registro" },
+  hero: {
+    tag: "ESCUELA DE TI PARA EDADES 9–17",
+    title: "¡Construye el futuro con <span class='accent'>CyberKids</span>!",
+    lead: "Tu hijo aprenderá programación, ciberseguridad y los fundamentos de la inteligencia artificial, preparándose para las profesiones del futuro.",
+    cta1: "Inscríbete ahora",
+    cta2: "Ver cursos",
+    stat1: "Estudiantes", stat2: "Graduados", stat3: "Mentores"
+  },
+  marquee: ["Ciberseguridad", "Desarrollo Web", "IT Kids", "Inteligencia Artificial", "Scratch y Python", "Bases de robótica", "Pensamiento lógico", "Defensa de proyectos"],
+  about: {
+    eyebrow: "Nosotros",
+    title: "El primer paso al mundo de la TI desde los 9 años",
+    text: "CyberKids es una academia de TI moderna ubicada en Gijduvan. Nuestro objetivo es enseñar a los niños no solo a programar, sino también las habilidades de pensamiento que necesitarán en el futuro.",
+    points: ["Aprendizaje práctico", "Grupos pequeños, enfoque individual", "Un mentor personal para cada estudiante", "Proyecto final y certificado"]
+  },
+  advTitle: "Nuestras Ventajas",
+  advSub: "Por qué los padres nos eligen",
+  adv: [
+    { t: "Educación de Calidad", d: "Plan de estudios moderno alineado a estándares internacionales." },
+    { t: "Mentores Calificados", d: "Profesores con experiencia trabajando con niños." },
+    { t: "Tutores Personales", d: "Apoyo individual para cada estudiante." },
+    { t: "Certificado Sólido", d: "Certificado de reconocimiento internacional tras defender el proyecto." }
+  ],
+  coursesTitle: "Cursos",
+  coursesSub: "Cada curso, paso a paso, con práctica real",
+  courseNames: { cyber: "Ciberseguridad", web: "Desarrollo Web", itkids: "IT Kids", ai: "IA (Inteligencia Artificial)" },
+  courseDesc: {
+    cyber: "Seguridad de redes, contraseñas, cifrado y fundamentos de protección digital.",
+    web: "HTML, CSS, JavaScript y creación de sitios web modernos.",
+    itkids: "Alfabetización informática, Scratch y proyectos de lógica.",
+    ai: "Fundamentos de IA y uso de ChatGPT."
+  },
+  durations: { cyber: "12 meses", web: "9 meses", itkids: "4 meses", ai: "2 meses" },
+  priceLabel: "Precio", priceAll: "Precio de todos los cursos: 450.000 UZS / mes",
+  more: "Más información",
+  skillsTitle: "Desarrollo de Habilidades del Futuro en los Niños",
+  skillsSub: "Cada clase aporta una nueva habilidad",
+  skills: ["Responsabilidad", "Pensamiento lógico", "Pensamiento creativo", "Concentración", "Autoconfianza", "Liderazgo", "Trabajo en equipo", "Hablar en público"],
+  mentorsTitle: "Mentores",
+  mentorsSub: "Especialistas que aman trabajar con niños",
+  mentors: [
+    { n: "Aziz Karimov", r: "Mentor de Desarrollo Web", d: "5 años de experiencia, especialista en JavaScript y React." },
+    { n: "Dilnoza Yusupova", r: "Mentora de Ciberseguridad", d: "Especialista certificada en seguridad de redes." },
+    { n: "Jasur Toshev", r: "Mentor de IA", d: "Profesor de inteligencia artificial y análisis de datos." },
+    { n: "Madina Rasulova", r: "Mentora de IT Kids", d: "Educadora experimentada en trabajo con niños pequeños." }
+  ],
+  certsTitle: "Certificados",
+  certsSub: "Los logros de nuestros estudiantes se confirman con un certificado oficial",
+  certOpts: [
+    { t: "Certificado de Finalización", d: "Otorgado a los estudiantes que completan un curso con éxito." },
+    { t: "Certificado de Defensa de Proyecto", d: "Certificado especial para quienes defienden su proyecto final." }
+  ],
+  reviewsTitle: "Opiniones de Estudiantes",
+  reviewsSub: "Lo que dicen nuestros jóvenes programadores",
+  parentsTitle: "Opiniones de Padres",
+  parentsSub: "Los padres comparten cómo han cambiado sus hijos",
+  faqTitle: "Preguntas Frecuentes",
+  faqSub: "Respuestas a las preguntas que te interesan",
+  faq: [
+    { q: "¿A partir de qué edad aceptan estudiantes?", a: "Nuestros cursos están diseñados para niños de 9 a 17 años." },
+    { q: "¿Cómo son las clases?", a: "Las clases se imparten en grupos pequeños, de forma práctica, con equipo moderno." },
+    { q: "¿Mi hijo necesita conocimientos previos para empezar a programar?", a: "No, no se requiere ningún conocimiento previo. Enseñamos desde cero." },
+    { q: "¿Qué pasa si mi hijo no entiende una clase?", a: "Cada estudiante tiene asignado un mentor personal que brinda explicaciones adicionales." },
+    { q: "¿Qué podrá hacer mi hijo después de este curso?", a: "Crear sus propios proyectos y sitios web, entender los fundamentos de programación y seguir desarrollándose en TI." }
+  ],
+  registerTitle: "Registro",
+  registerSub: "Ayuda a tu hijo a dar el primer paso hacia el futuro",
+  form: { name: "Nombre del niño/a", age: "Edad", parent: "Nombre del padre/madre", phone: "Número de teléfono", course: "Elige un curso", submit: "Enviar" },
+  contact: { phone: "Teléfono", address: "Dirección", addrVal: "Gijduvan, región de Bujará, Uzbekistán", workTime: "Horario", workVal: "Lunes – Sábado, 09:00 – 19:00" },
+  footer: { desc: "Un centro de TI moderno para niños de 9 a 17 años.", links: "Enlaces", coursesCol: "Cursos", contactsCol: "Contacto", rights: "Todos los derechos reservados", designed: "Diseñado por EzguTech, Gijduvan" },
+  courseDetail: {
+    backLink: "← Volver a todos los cursos",
+    moduleLabel: "Módulo",
+    priceTitle: "Precio del Curso",
+    priceIncludes: ["Todos los materiales de aprendizaje", "Apoyo de un mentor personal", "Defensa del proyecto final", "Certificado otorgado"],
+    enroll: "Registrarse",
+    modules: {
+      cyber: [
+        { t: "Fundamentos de Seguridad Digital", items: ["Uso seguro de internet", "Creación de contraseñas seguras", "Reconocimiento de phishing y estafas", "Configuración de privacidad"] },
+        { t: "Redes y Cifrado", items: ["Fundamentos de redes informáticas", "VPN y conexiones seguras", "Métodos de cifrado", "Protección de datos"] },
+        { t: "Introducción al Hacking Ético", items: ["Búsqueda de vulnerabilidades", "Fundamentos de pruebas de seguridad", "Ejercicios en laboratorio virtual", "Herramientas de seguridad"] },
+        { t: "Proyecto Práctico", items: ["Realización de una auditoría de seguridad", "Preparación de un informe", "Defensa del proyecto", "Obtención del certificado"] }
+      ],
+      web: [
+        { t: "Fundamentos de HTML y CSS", items: ["Estructura de una página web", "Diseño con CSS", "Diseño responsivo", "Tu primera página personal"] },
+        { t: "Programación en JavaScript", items: ["Variables y funciones", "Trabajo con el DOM", "Elementos interactivos", "Creación de minijuegos"] },
+        { t: "Tecnologías Web Modernas", items: ["Introducción a frameworks", "Trabajo con APIs", "Fundamentos de bases de datos", "Publicación de un sitio web"] },
+        { t: "Proyecto Final", items: ["Creación de un sitio web completo", "Preparación de un portafolio", "Defensa del proyecto", "Obtención del certificado"] }
+      ],
+      itkids: [
+        { t: "Alfabetización Informática", items: ["Conociendo las computadoras", "Archivos y carpetas", "Uso de internet", "Comportamiento seguro en línea"] },
+        { t: "Programación con Scratch", items: ["Programación por bloques", "Creación de animaciones", "Creación de juegos simples", "Ejercicios de lógica"] },
+        { t: "Proyectos Creativos", items: ["Proyectos multimedia", "Historia y animación", "Proyectos en equipo", "Preparación de una presentación"] },
+        { t: "Exposición Final", items: ["Finalización del proyecto", "Presentación a la clase", "Recepción de comentarios", "Obtención del certificado"] }
+      ],
+      ai: [
+        { t: "Fundamentos de IA", items: ["Qué es la IA y cómo funciona", "Concepto de aprendizaje automático", "La IA en la vida diaria", "Ética e IA"] },
+        { t: "ChatGPT y Herramientas de IA", items: ["El arte de escribir prompts", "Escritura asistida por IA", "Generación de imágenes", "Aprender con IA"] },
+        { t: "Proyectos con IA", items: ["Fundamentos de chatbots", "Programar con IA", "Análisis de datos", "Proyectos creativos con IA"] },
+        { t: "Presentación Final", items: ["Finalización del proyecto de IA", "Preparación de una presentación", "Defensa del proyecto", "Obtención del certificado"] }
+      ]
+    }
+  }
+},
+
+fr: {
+  flag: "🇫🇷", label: "Français",
+  nav: { home: "Accueil", about: "À propos", courses: "Cours", skills: "Compétences", mentors: "Mentors", certs: "Certificats", reviews: "Avis", faq: "FAQ", register: "Inscription" },
+  hero: {
+    tag: "ÉCOLE D'INFORMATIQUE POUR 9–17 ANS",
+    title: "Construisez l'avenir avec <span class='accent'>CyberKids</span> !",
+    lead: "Votre enfant apprendra la programmation, la cybersécurité et les bases de l'intelligence artificielle, prêt pour les métiers de demain.",
+    cta1: "S'inscrire maintenant",
+    cta2: "Voir les cours",
+    stat1: "Élèves", stat2: "Diplômés", stat3: "Mentors"
+  },
+  marquee: ["Cybersécurité", "Développement Web", "IT Kids", "Intelligence Artificielle", "Scratch & Python", "Bases de robotique", "Pensée logique", "Soutenance de projet"],
+  about: {
+    eyebrow: "À propos",
+    title: "Le premier pas dans l'informatique dès 9 ans",
+    text: "CyberKids est une académie informatique moderne située à Gijduvan. Notre objectif est d'enseigner aux enfants non seulement la programmation, mais aussi les compétences de réflexion essentielles pour l'avenir.",
+    points: ["Apprentissage par la pratique", "Petits groupes, approche individuelle", "Un mentor personnel pour chaque élève", "Projet final et certificat"]
+  },
+  advTitle: "Nos Avantages",
+  advSub: "Pourquoi les parents nous choisissent",
+  adv: [
+    { t: "Éducation de Qualité", d: "Un programme moderne conforme aux normes internationales." },
+    { t: "Mentors Qualifiés", d: "Des enseignants expérimentés sachant travailler avec les enfants." },
+    { t: "Tuteurs Personnels", d: "Un accompagnement individuel pour chaque élève." },
+    { t: "Certificat Solide", d: "Certificat reconnu à l'international après la soutenance du projet." }
+  ],
+  coursesTitle: "Cours",
+  coursesSub: "Chaque cours, étape par étape, avec une pratique réelle",
+  courseNames: { cyber: "Cybersécurité", web: "Développement Web", itkids: "IT Kids", ai: "IA (Intelligence Artificielle)" },
+  courseDesc: {
+    cyber: "Sécurité réseau, mots de passe, chiffrement et bases de la protection numérique.",
+    web: "HTML, CSS, JavaScript et création de sites web modernes.",
+    itkids: "Culture informatique, Scratch et projets de logique.",
+    ai: "Bases de l'IA et utilisation de ChatGPT."
+  },
+  durations: { cyber: "12 mois", web: "9 mois", itkids: "4 mois", ai: "2 mois" },
+  priceLabel: "Prix", priceAll: "Prix de tous les cours : 450 000 UZS / mois",
+  more: "En savoir plus",
+  skillsTitle: "Développer les Compétences d'Avenir chez les Enfants",
+  skillsSub: "Chaque cours apporte une nouvelle compétence",
+  skills: ["Responsabilité", "Pensée logique", "Pensée créative", "Concentration", "Confiance en soi", "Leadership", "Travail d'équipe", "Prise de parole en public"],
+  mentorsTitle: "Mentors",
+  mentorsSub: "Des spécialistes qui aiment travailler avec les enfants",
+  mentors: [
+    { n: "Aziz Karimov", r: "Mentor en Développement Web", d: "5 ans d'expérience, spécialiste JavaScript et React." },
+    { n: "Dilnoza Yusupova", r: "Mentore en Cybersécurité", d: "Spécialiste certifiée en sécurité réseau." },
+    { n: "Jasur Toshev", r: "Mentor en IA", d: "Enseignant en intelligence artificielle et analyse de données." },
+    { n: "Madina Rasulova", r: "Mentore IT Kids", d: "Éducatrice expérimentée auprès des jeunes enfants." }
+  ],
+  certsTitle: "Certificats",
+  certsSub: "Les réussites de nos élèves sont confirmées par un certificat officiel",
+  certOpts: [
+    { t: "Certificat de Fin de Cours", d: "Délivré aux élèves ayant terminé un cours avec succès." },
+    { t: "Certificat de Soutenance de Projet", d: "Certificat spécial pour la soutenance du projet final." }
+  ],
+  reviewsTitle: "Avis des Élèves",
+  reviewsSub: "Ce que disent nos jeunes programmeurs",
+  parentsTitle: "Avis des Parents",
+  parentsSub: "Les parents témoignent des changements chez leurs enfants",
+  faqTitle: "Questions Fréquentes",
+  faqSub: "Réponses aux questions qui vous intéressent",
+  faq: [
+    { q: "À partir de quel âge acceptez-vous les élèves ?", a: "Nos cours sont conçus pour les enfants de 9 à 17 ans." },
+    { q: "Comment se déroulent les cours ?", a: "Les cours ont lieu en petits groupes, de manière pratique, avec un équipement moderne." },
+    { q: "Mon enfant a-t-il besoin de connaissances préalables pour commencer la programmation ?", a: "Non, aucune connaissance préalable n'est requise. Nous enseignons à partir de zéro." },
+    { q: "Que se passe-t-il si mon enfant ne comprend pas un cours ?", a: "Chaque élève dispose d'un mentor personnel qui fournit des explications supplémentaires." },
+    { q: "Que pourra faire mon enfant après ce cours ?", a: "Créer ses propres projets et sites web, comprendre les bases de la programmation et poursuivre son développement en informatique." }
+  ],
+  registerTitle: "Inscription",
+  registerSub: "Aidez votre enfant à faire le premier pas vers l'avenir",
+  form: { name: "Nom de l'enfant", age: "Âge", parent: "Nom du parent", phone: "Numéro de téléphone", course: "Choisissez un cours", submit: "Envoyer" },
+  contact: { phone: "Téléphone", address: "Adresse", addrVal: "Gijduvan, région de Boukhara, Ouzbékistan", workTime: "Heures d'ouverture", workVal: "Lundi – Samedi, 09:00 – 19:00" },
+  footer: { desc: "Un centre informatique moderne pour les enfants de 9 à 17 ans.", links: "Liens", coursesCol: "Cours", contactsCol: "Contact", rights: "Tous droits réservés", designed: "Conçu par EzguTech, Gijduvan" },
+  courseDetail: {
+    backLink: "← Retour à tous les cours",
+    moduleLabel: "Module",
+    priceTitle: "Prix du Cours",
+    priceIncludes: ["Tous les supports pédagogiques", "Soutien d'un mentor personnel", "Soutenance du projet final", "Certificat délivré"],
+    enroll: "S'inscrire",
+    modules: {
+      cyber: [
+        { t: "Bases de la Sécurité Numérique", items: ["Utilisation sécurisée d'internet", "Création de mots de passe forts", "Reconnaître le phishing et les arnaques", "Paramètres de confidentialité"] },
+        { t: "Réseaux et Chiffrement", items: ["Bases des réseaux informatiques", "VPN et connexions sécurisées", "Méthodes de chiffrement", "Protection des données"] },
+        { t: "Introduction au Hacking Éthique", items: ["Recherche de vulnérabilités", "Bases des tests de sécurité", "Exercices en laboratoire virtuel", "Outils de sécurité"] },
+        { t: "Projet Pratique", items: ["Réalisation d'un audit de sécurité", "Préparation d'un rapport", "Soutenance du projet", "Obtention du certificat"] }
+      ],
+      web: [
+        { t: "Bases de HTML et CSS", items: ["Structure d'une page web", "Design avec CSS", "Design responsive", "Votre première page personnelle"] },
+        { t: "Programmation JavaScript", items: ["Variables et fonctions", "Travailler avec le DOM", "Éléments interactifs", "Création de mini-jeux"] },
+        { t: "Technologies Web Modernes", items: ["Introduction aux frameworks", "Travailler avec des API", "Bases des bases de données", "Déploiement d'un site web"] },
+        { t: "Projet Final", items: ["Création d'un site web complet", "Préparation d'un portfolio", "Soutenance du projet", "Obtention du certificat"] }
+      ],
+      itkids: [
+        { t: "Culture Informatique", items: ["Découverte de l'ordinateur", "Fichiers et dossiers", "Utilisation d'internet", "Comportement sûr en ligne"] },
+        { t: "Programmation avec Scratch", items: ["Programmation par blocs", "Création d'animations", "Création de jeux simples", "Exercices de logique"] },
+        { t: "Projets Créatifs", items: ["Projets multimédias", "Histoire et animation", "Projets en équipe", "Préparation d'une présentation"] },
+        { t: "Exposition Finale", items: ["Finalisation du projet", "Présentation à la classe", "Réception de retours", "Obtention du certificat"] }
+      ],
+      ai: [
+        { t: "Fondamentaux de l'IA", items: ["Qu'est-ce que l'IA et comment elle fonctionne", "Concept d'apprentissage automatique", "L'IA dans la vie quotidienne", "Éthique et IA"] },
+        { t: "ChatGPT et Outils IA", items: ["L'art de l'écriture de prompts", "Écriture assistée par IA", "Génération d'images", "Apprendre avec l'IA"] },
+        { t: "Projets avec l'IA", items: ["Bases des chatbots", "Coder avec l'IA", "Analyse de données", "Projets créatifs avec l'IA"] },
+        { t: "Présentation Finale", items: ["Finalisation du projet IA", "Préparation d'une présentation", "Soutenance du projet", "Obtention du certificat"] }
+      ]
+    }
+  }
+},
+
+id: {
+  flag: "🇮🇩", label: "Bahasa Indonesia",
+  nav: { home: "Beranda", about: "Tentang Kami", courses: "Kursus", skills: "Keterampilan", mentors: "Mentor", certs: "Sertifikat", reviews: "Ulasan", faq: "FAQ", register: "Daftar" },
+  hero: {
+    tag: "SEKOLAH IT UNTUK USIA 9–17 TAHUN",
+    title: "Bangun masa depan dengan <span class='accent'>CyberKids</span>!",
+    lead: "Anak Anda akan belajar pemrograman, keamanan siber, dan dasar-dasar kecerdasan buatan, siap untuk profesi masa depan.",
+    cta1: "Daftar sekarang",
+    cta2: "Lihat kursus",
+    stat1: "Siswa", stat2: "Lulusan", stat3: "Mentor"
+  },
+  marquee: ["Keamanan Siber", "Pengembangan Web", "IT Kids", "Kecerdasan Buatan", "Scratch & Python", "Dasar Robotika", "Berpikir Logis", "Presentasi Proyek"],
+  about: {
+    eyebrow: "Tentang Kami",
+    title: "Langkah pertama ke dunia IT sejak usia 9 tahun",
+    text: "CyberKids adalah akademi IT modern yang berlokasi di Gijduvan. Tujuan kami adalah mengajarkan anak-anak tidak hanya pemrograman, tetapi juga keterampilan berpikir yang penting untuk masa depan.",
+    points: ["Pembelajaran berbasis praktik", "Kelompok kecil, pendekatan individu", "Mentor pribadi untuk setiap siswa", "Proyek akhir dan sertifikat"]
+  },
+  advTitle: "Keunggulan Kami",
+  advSub: "Mengapa orang tua memilih kami",
+  adv: [
+    { t: "Pendidikan Berkualitas", d: "Kurikulum modern yang sesuai dengan standar internasional." },
+    { t: "Mentor Berkualifikasi", d: "Pengajar berpengalaman yang ahli dalam bekerja dengan anak-anak." },
+    { t: "Tutor Pribadi", d: "Dukungan individu untuk setiap siswa." },
+    { t: "Sertifikat Kuat", d: "Sertifikat berstandar internasional setelah presentasi proyek." }
+  ],
+  coursesTitle: "Kursus",
+  coursesSub: "Setiap kursus, langkah demi langkah, dengan praktik nyata",
+  courseNames: { cyber: "Keamanan Siber", web: "Pengembangan Web", itkids: "IT Kids", ai: "AI (Kecerdasan Buatan)" },
+  courseDesc: {
+    cyber: "Keamanan jaringan, kata sandi, enkripsi, dan dasar-dasar perlindungan digital.",
+    web: "HTML, CSS, JavaScript, dan membangun situs web modern.",
+    itkids: "Literasi komputer, Scratch, dan proyek berbasis logika.",
+    ai: "Dasar-dasar AI dan bekerja dengan ChatGPT."
+  },
+  durations: { cyber: "12 bulan", web: "9 bulan", itkids: "4 bulan", ai: "2 bulan" },
+  priceLabel: "Harga", priceAll: "Harga semua kursus: 450.000 UZS / bulan",
+  more: "Selengkapnya",
+  skillsTitle: "Mengembangkan Keterampilan Masa Depan pada Anak",
+  skillsSub: "Setiap pelajaran memberi anak keterampilan baru",
+  skills: ["Tanggung Jawab", "Berpikir Logis", "Berpikir Kreatif", "Konsentrasi", "Kepercayaan Diri", "Kepemimpinan", "Kerja Sama Tim", "Berbicara di Depan Umum"],
+  mentorsTitle: "Mentor",
+  mentorsSub: "Spesialis yang senang bekerja dengan anak-anak",
+  mentors: [
+    { n: "Aziz Karimov", r: "Mentor Pengembangan Web", d: "5 tahun pengalaman, spesialis JavaScript dan React." },
+    { n: "Dilnoza Yusupova", r: "Mentor Keamanan Siber", d: "Spesialis bersertifikat dalam keamanan jaringan." },
+    { n: "Jasur Toshev", r: "Mentor AI", d: "Pengajar kecerdasan buatan dan analisis data." },
+    { n: "Madina Rasulova", r: "Mentor IT Kids", d: "Pendidik berpengalaman dalam bekerja dengan anak-anak." }
+  ],
+  certsTitle: "Sertifikat",
+  certsSub: "Pencapaian siswa kami dikonfirmasi dengan sertifikat resmi",
+  certOpts: [
+    { t: "Sertifikat Penyelesaian Kursus", d: "Diberikan kepada siswa yang berhasil menyelesaikan kursus." },
+    { t: "Sertifikat Presentasi Proyek", d: "Sertifikat khusus untuk siswa yang mempresentasikan proyek akhir." }
+  ],
+  reviewsTitle: "Ulasan Siswa",
+  reviewsSub: "Apa kata programmer cilik kami",
+  parentsTitle: "Ulasan Orang Tua",
+  parentsSub: "Orang tua berbagi perubahan pada anak mereka",
+  faqTitle: "Pertanyaan yang Sering Diajukan",
+  faqSub: "Jawaban untuk pertanyaan yang Anda pikirkan",
+  faq: [
+    { q: "Mulai usia berapa Anda menerima siswa?", a: "Kursus kami dirancang untuk anak-anak usia 9 hingga 17 tahun." },
+    { q: "Bagaimana pelajaran dilakukan?", a: "Pelajaran dilakukan dalam kelompok kecil, secara praktik, dengan peralatan modern." },
+    { q: "Apakah anak saya perlu pengetahuan sebelumnya untuk mulai belajar pemrograman?", a: "Tidak, tidak diperlukan pengetahuan sebelumnya. Kami mengajar dari awal." },
+    { q: "Apa yang terjadi jika anak saya tidak memahami pelajaran?", a: "Setiap siswa memiliki mentor pribadi yang memberikan penjelasan tambahan." },
+    { q: "Apa yang bisa dilakukan anak saya setelah kursus ini?", a: "Membuat proyek dan situs web sendiri, memahami dasar-dasar pemrograman, dan terus berkembang di bidang IT." }
+  ],
+  registerTitle: "Daftar",
+  registerSub: "Bantu anak Anda mengambil langkah pertama menuju masa depan",
+  form: { name: "Nama anak", age: "Usia", parent: "Nama orang tua", phone: "Nomor telepon", course: "Pilih kursus", submit: "Kirim" },
+  contact: { phone: "Telepon", address: "Alamat", addrVal: "Gijduvan, wilayah Bukhara, Uzbekistan", workTime: "Jam kerja", workVal: "Senin – Sabtu, 09:00 – 19:00" },
+  footer: { desc: "Pusat IT modern untuk anak usia 9–17 tahun.", links: "Tautan", coursesCol: "Kursus", contactsCol: "Kontak", rights: "Semua hak dilindungi", designed: "Dirancang oleh EzguTech, Gijduvan" },
+  courseDetail: {
+    backLink: "← Kembali ke semua kursus",
+    moduleLabel: "Modul",
+    priceTitle: "Harga Kursus",
+    priceIncludes: ["Semua materi pembelajaran", "Dukungan mentor pribadi", "Presentasi proyek akhir", "Pemberian sertifikat"],
+    enroll: "Daftar",
+    modules: {
+      cyber: [
+        { t: "Dasar Keamanan Digital", items: ["Penggunaan internet yang aman", "Membuat kata sandi yang kuat", "Mengenali phishing dan penipuan", "Pengaturan privasi"] },
+        { t: "Jaringan dan Enkripsi", items: ["Dasar-dasar jaringan komputer", "VPN dan koneksi aman", "Metode enkripsi", "Perlindungan data"] },
+        { t: "Pengantar Etika Hacking", items: ["Menemukan kerentanan", "Dasar-dasar pengujian keamanan", "Latihan laboratorium virtual", "Alat keamanan"] },
+        { t: "Proyek Praktik", items: ["Melakukan audit keamanan", "Menyiapkan laporan", "Presentasi proyek", "Menerima sertifikat"] }
+      ],
+      web: [
+        { t: "Dasar HTML dan CSS", items: ["Struktur halaman web", "Desain dengan CSS", "Desain responsif", "Halaman pribadi pertama Anda"] },
+        { t: "Pemrograman JavaScript", items: ["Variabel dan fungsi", "Bekerja dengan DOM", "Elemen interaktif", "Membuat permainan mini"] },
+        { t: "Teknologi Web Modern", items: ["Pengantar framework", "Bekerja dengan API", "Dasar-dasar basis data", "Menerbitkan situs web"] },
+        { t: "Proyek Akhir", items: ["Membangun situs web lengkap", "Menyiapkan portofolio", "Presentasi proyek", "Menerima sertifikat"] }
+      ],
+      itkids: [
+        { t: "Literasi Komputer", items: ["Mengenal komputer", "Berkas dan folder", "Menggunakan internet", "Perilaku aman online"] },
+        { t: "Pemrograman Scratch", items: ["Pemrograman berbasis blok", "Membuat animasi", "Membuat permainan sederhana", "Latihan logika"] },
+        { t: "Proyek Kreatif", items: ["Proyek multimedia", "Cerita dan animasi", "Proyek tim", "Menyiapkan presentasi"] },
+        { t: "Pameran Akhir", items: ["Menyelesaikan proyek", "Presentasi di depan kelas", "Menerima umpan balik", "Menerima sertifikat"] }
+      ],
+      ai: [
+        { t: "Dasar-dasar AI", items: ["Apa itu AI dan cara kerjanya", "Konsep machine learning", "AI dalam kehidupan sehari-hari", "Etika dan AI"] },
+        { t: "ChatGPT dan Alat AI", items: ["Seni menulis prompt", "Menulis dengan bantuan AI", "Pembuatan gambar", "Belajar dengan AI"] },
+        { t: "Proyek Berbasis AI", items: ["Dasar-dasar chatbot", "Coding dengan AI", "Analisis data", "Proyek AI kreatif"] },
+        { t: "Presentasi Akhir", items: ["Menyelesaikan proyek AI", "Menyiapkan presentasi", "Presentasi proyek", "Menerima sertifikat"] }
+      ]
+    }
+  }
+}
+};
+
+const LANG_ORDER = ["uz","ru","en","es","fr","id"];
+
+</script>
+<script>
+/* =========================================================
+   CyberKids IT School — Main application script
+   ========================================================= */
+
+document.addEventListener("DOMContentLoaded", () => {
+
+  /* ---------- THEME ---------- */
+  const root = document.documentElement;
+  const savedTheme = localStorage.getItem("ck_theme") || "dark";
+  root.setAttribute("data-theme", savedTheme);
+  document.querySelectorAll(".theme-toggle").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const cur = root.getAttribute("data-theme");
+      const next = cur === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      localStorage.setItem("ck_theme", next);
+    });
+  });
+
+  /* ---------- SCROLL REVEAL ---------- */
+  const revealEls = document.querySelectorAll("[data-reveal]");
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("in-view");
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15, rootMargin: "0px 0px -60px 0px" });
+  revealEls.forEach(el => io.observe(el));
+  window.__ckReveal = io;
+
+  /* ---------- LANGUAGE ---------- */
+  const savedLang = localStorage.getItem("ck_lang") || "uz";
+
+  document.querySelectorAll(".lang-switch").forEach(sw => {
+    const current = sw.querySelector(".lang-current");
+    const menu = sw.querySelector(".lang-menu");
+    current.addEventListener("click", (e) => {
+      e.stopPropagation();
+      sw.classList.toggle("open");
+    });
+    menu.querySelectorAll("button").forEach(b => {
+      b.addEventListener("click", () => {
+        const lang = b.dataset.lang;
+        localStorage.setItem("ck_lang", lang);
+        applyLang(lang);
+        sw.classList.remove("open");
+      });
+    });
+  });
+  document.addEventListener("click", () => {
+    document.querySelectorAll(".lang-switch.open").forEach(s => s.classList.remove("open"));
+  });
+
+  function applyLang(lang) {
+    const dict = (typeof I18N !== "undefined") ? I18N[lang] : null;
+    if (!dict) return;
+
+    // Update flag/label in switchers
+    document.querySelectorAll(".lang-current").forEach(el => {
+      el.querySelector(".flag").textContent = dict.flag;
+      const lbl = el.querySelector(".lang-label");
+      if (lbl) lbl.textContent = dict.label;
+    });
+
+    // Highlight active in menu
+    document.querySelectorAll(".lang-menu button").forEach(b => {
+      b.classList.toggle("active-lang", b.dataset.lang === lang);
+    });
+
+    // Translate elements
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      const key = el.getAttribute("data-i18n");
+      const val = resolveKey(dict, key);
+      if (val !== undefined) {
+        if (el.hasAttribute("data-i18n-html")) el.innerHTML = val;
+        else el.textContent = val;
+      }
+    });
+
+    // Translate placeholders
+    document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
+      const key = el.getAttribute("data-i18n-placeholder");
+      const val = resolveKey(dict, key);
+      if (val !== undefined) el.setAttribute("placeholder", val);
+    });
+
+    document.documentElement.lang = lang;
+
+    // Render dynamic blocks that depend on language
+    renderDynamic(dict, lang);
+  }
+
+  function resolveKey(dict, key) {
+    return key.split(".").reduce((o,k) => (o && o[k] !== undefined) ? o[k] : undefined, dict);
+  }
+
+  /* ---------- HEADER SCROLL ---------- */
+  const header = document.querySelector(".site-header");
+  if (header) {
+    window.addEventListener("scroll", () => {
+      header.classList.toggle("scrolled", window.scrollY > 30);
+    }, { passive: true });
+  }
+
+  /* ---------- MOBILE NAV ---------- */
+  const burger = document.querySelector(".burger");
+  const mobileNav = document.querySelector(".mobile-nav");
+  const backdrop = document.querySelector(".nav-backdrop");
+  if (burger && mobileNav) {
+    burger.addEventListener("click", () => {
+      burger.classList.toggle("open");
+      mobileNav.classList.toggle("open");
+      backdrop.classList.toggle("open");
+    });
+    backdrop.addEventListener("click", () => {
+      burger.classList.remove("open");
+      mobileNav.classList.remove("open");
+      backdrop.classList.remove("open");
+    });
+    mobileNav.querySelectorAll("a").forEach(a => a.addEventListener("click", () => {
+      burger.classList.remove("open");
+      mobileNav.classList.remove("open");
+      backdrop.classList.remove("open");
+    }));
+  }
+
+  /* ---------- FAQ ACCORDION ---------- */
+  document.querySelectorAll(".faq-item").forEach(item => {
+    const q = item.querySelector(".faq-q");
+    q.addEventListener("click", () => {
+      const isOpen = item.classList.contains("open");
+      item.parentElement.querySelectorAll(".faq-item").forEach(i => i.classList.remove("open"));
+      if (!isOpen) item.classList.add("open");
+    });
+  });
+
+  /* ---------- REGISTER FORM ---------- */
+  const regForm = document.getElementById("registerForm");
+  if (regForm) {
+    regForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const lang = localStorage.getItem("ck_lang") || "uz";
+      const dict = I18N[lang];
+      const msgs = {
+        uz: "Rahmat! Arizangiz qabul qilindi. Tez orada siz bilan bog'lanamiz.",
+        ru: "Спасибо! Ваша заявка принята. Мы скоро с вами свяжемся.",
+        en: "Thank you! Your application has been received. We'll contact you soon.",
+        es: "¡Gracias! Tu solicitud ha sido recibida. Nos pondremos en contacto pronto.",
+        fr: "Merci! Votre demande a été reçue. Nous vous contacterons bientôt.",
+        id: "Terima kasih! Pendaftaran Anda telah diterima. Kami akan segera menghubungi Anda."
+      };
+      alert(msgs[lang] || msgs.uz);
+      regForm.reset();
+    });
+  }
+
+  /* ---------- DYNAMIC CONTENT RENDER ---------- */
+  function renderDynamic(dict, lang) {
+    renderCourses(dict);
+    renderSkills(dict);
+    renderMentors(dict);
+    renderCertOptions(dict);
+    renderStudentReviews(dict, lang);
+    renderParentReviews(dict, lang);
+    renderFAQ(dict);
+    renderAdvantages(dict);
+    renderCourseSelect(dict);
+    renderMarquee(dict);
+  }
+
+  /* --- Advantages --- */
+  function renderAdvantages(dict) {
+    const wrap = document.querySelector("[data-render='advantages']");
+    if (!wrap || !dict.adv) return;
+    const icons = [icoMedal(), icoMentor(), icoTutor(), icoCert()];
+    wrap.innerHTML = dict.adv.map((a,i) => `
+      <div class="adv-card" data-reveal="up" style="--d:${i*90}ms">
+        <div class="adv-icon">${icons[i]}</div>
+        <h3>${a.t}</h3>
+        <p>${a.d}</p>
+      </div>
+    `).join("");
+    observeNew(wrap);
+  }
+
+  /* --- Courses (home preview cards) --- */
+  function renderCourses(dict) {
+    const wrap = document.querySelector("[data-render='courses']");
+    if (!wrap) return;
+    const keys = ["cyber","web","itkids","ai"];
+    const icons = { cyber: icoShield(), web: icoCode(), itkids: icoBlocks(), ai: icoBrain() };
+    const links = { cyber: "#/cyber", web: "#/web", itkids: "#/itkids", ai: "#/ai" };
+    wrap.innerHTML = keys.map((k,i) => `
+      <a class="course-card" href="${links[k]}" data-reveal="up" style="--d:${i*100}ms">
+        <div class="course-cover">
+          <div class="grid-pattern"></div>
+          ${icons[k]}
+        </div>
+        <div class="course-body">
+          <div class="course-meta"><span>${dict.courseNames[k]}</span><span class="dur">${dict.durations[k]}</span></div>
+          <h3>${dict.courseNames[k]}</h3>
+          <p>${dict.courseDesc[k]}</p>
+          <div class="course-price">
+            <span>${dict.priceLabel}: 450 000</span>
+            <span class="arrow">→</span>
+          </div>
+        </div>
+      </a>
+    `).join("");
+    observeNew(wrap);
+  }
+
+  /* --- Course select in form --- */
+  function renderCourseSelect(dict) {
+    const sel = document.querySelector("#courseSelect");
+    if (!sel) return;
+    const keys = ["cyber","web","itkids","ai"];
+    sel.innerHTML = `<option value="">${dict.form.course}</option>` +
+      keys.map(k => `<option value="${k}">${dict.courseNames[k]} — ${dict.durations[k]}</option>`).join("");
+  }
+
+  /* --- Skills (future skills grid) --- */
+  function renderSkills(dict) {
+    const wrap = document.querySelector("[data-render='skills']");
+    if (!wrap || !dict.skills) return;
+    const icons = [icoFlag(), icoBrain(), icoSpark(), icoTarget(), icoStar(), icoCrown(), icoTeam(), icoMic()];
+    wrap.innerHTML = dict.skills.map((s,i) => `
+      <div class="skill-card" data-reveal="scale" style="--d:${i*60}ms">
+        <div class="skill-icon">${icons[i % icons.length]}</div>
+        <h4>${s}</h4>
+      </div>
+    `).join("");
+    observeNew(wrap);
+  }
+
+  /* --- Mentors --- */
+  const MENTOR_PHOTOS = [
+    "./img/aka.jpg",  
+    "./img/xumoyun.JPG", 
+    "./img/ak11.png",   
+    "./img/jamshid.jpg" 
+  ];
+  function renderMentors(dict) {
+    const wrap = document.querySelector("[data-render='mentors']");
+    if (!wrap || !dict.mentors) return;
+    wrap.innerHTML = dict.mentors.map((m,i) => `
+      <div class="mentor-card" data-reveal="up" style="--d:${i*90}ms">
+        <div class="mentor-photo"><img src="${MENTOR_PHOTOS[i % MENTOR_PHOTOS.length]}" alt="${m.n}" loading="lazy"></div>
+        <div class="mentor-body">
+          <h4>${m.n}</h4>
+          <span>${m.r}</span>
+          <p>${m.d}</p>
+        </div>
+      </div>
+    `).join("");
+    observeNew(wrap);
+  }
+
+  /* --- Certificate options --- */
+  function renderCertOptions(dict) {
+    const wrap = document.querySelector("[data-render='certOptions']");
+    if (!wrap || !dict.certOpts) return;
+    wrap.innerHTML = dict.certOpts.map((c,i) => `
+      <div class="cert-option" data-reveal="${i % 2 === 0 ? 'left':'right'}" style="--d:${i*100}ms">
+        <div class="num">0${i+1}</div>
+        <div>
+          <h4>${c.t}</h4>
+          <p>${c.d}</p>
+        </div>
+      </div>
+    `).join("");
+    observeNew(wrap);
+  }
+
+  /* --- FAQ --- */
+  function renderFAQ(dict) {
+    const wrap = document.querySelector("[data-render='faq']");
+    if (!wrap || !dict.faq) return;
+    wrap.innerHTML = dict.faq.map((f,i) => `
+      <div class="faq-item" data-reveal="up" style="--d:${i*70}ms">
+        <div class="faq-q"><span>${f.q}</span><span class="plus">+</span></div>
+        <div class="faq-a"><div class="faq-a-inner">${f.a}</div></div>
+      </div>
+    `).join("");
+    // rebind accordion
+    wrap.querySelectorAll(".faq-item").forEach(item => {
+      item.querySelector(".faq-q").addEventListener("click", () => {
+        const isOpen = item.classList.contains("open");
+        wrap.querySelectorAll(".faq-item").forEach(i => i.classList.remove("open"));
+        if (!isOpen) item.classList.add("open");
+      });
+    });
+    observeNew(wrap);
+  }
+
+  /* --- Marquee --- */
+  function renderMarquee(dict) {
+    document.querySelectorAll("[data-render='marquee']").forEach(wrap => {
+      if (!dict.marquee) return;
+      const items = dict.marquee.map(m => `<span>${m}</span>`).join("");
+      wrap.innerHTML = items + items; // duplicate for seamless loop
+    });
+  }
+
+  /* --- Student names (used across reviews & "students" data) --- */
+  const STUDENT_NAMES = [
+    "Aziz", "Madina", "Sardor", "Nilufar", "Bekzod", "Mariyam", "Jasur", "Sevinch",
+    "Otabek", "Gulnoza", "Farrux", "Ziyoda", "Diyorbek", "Shahzoda", "Eldor", "Malika",
+    "Sanjar", "Lola", "Rustam", "Kamola"
+  ];
+
+  // gender per student (m/f) — alternating pattern matching names above
+  const STUDENT_GENDER = ["m","f","m","f","m","f","m","f","m","f","m","f","m","f","m","f","m","f","m","f"];
+  // portrait ids (kept distinct from mentor ids 32/44/56/68)
+  const STUDENT_PORTRAIT_IDS = [12,15,18,21,24,27,30,33,36,39,42,45,48,51,5,8,60,63,66,9];
+  function studentPhoto(i) {
+    const g = STUDENT_GENDER[i] === "m" ? "men" : "women";
+    return `https://yt3.googleusercontent.com/ytc/AIdro_mD1lsAMqAbO1sNXhIvIZXG9jvvMHxHOwQGXR2dnqZdbk4=s900-c-k-c0x00ffffff-no-rj`;
+  }
+
+  // 5 data points per student template (localized)
+  const STUDENT_REVIEW_TEXT = {
+    uz: (name) => `Salom, men ${name}! CyberKidsda o'qiyapman va o'zimning birinchi saytimni yaratdim. Mentorlar juda yordamberadi va darslar qiziqarli o'tadi!`,
+    ru: (name) => `Привет, я ${name}! Учусь в CyberKids и создал свой первый сайт. Менторы очень помогают, а уроки очень интересные!`,
+    en: (name) => `Hi, I'm ${name}! I study at CyberKids and built my first website. The mentors are super helpful and the lessons are really fun!`,
+    es: (name) => `¡Hola, soy ${name}! Estudio en CyberKids y creé mi primer sitio web. ¡Los mentores ayudan mucho y las clases son muy divertidas!`,
+    fr: (name) => `Salut, je suis ${name} ! J'étudie à CyberKids et j'ai créé mon premier site web. Les mentors sont très aidants et les cours sont passionnants !`,
+    id: (name) => `Hai, saya ${name}! Saya belajar di CyberKids dan membuat situs web pertama saya. Mentornya sangat membantu dan pelajarannya sangat menyenangkan!`
+  };
+
+  const STUDENT_COURSES = {
+    uz: ["Web dasturlash", "Kiber Xavfsizlik", "IT Kids", "AI"],
+    ru: ["Веб-разработка", "Кибербезопасность", "IT Kids", "ИИ"],
+    en: ["Web Development", "Cyber Security", "IT Kids", "AI"],
+    es: ["Desarrollo Web", "Ciberseguridad", "IT Kids", "IA"],
+    fr: ["Développement Web", "Cybersécurité", "IT Kids", "IA"],
+    id: ["Pengembangan Web", "Keamanan Siber", "IT Kids", "AI"]
+  };
+
+  const AGE_LABEL = {
+    uz: (a) => `${a} yosh`, ru: (a) => `${a} лет`, en: (a) => `Age ${a}`,
+    es: (a) => `${a} años`, fr: (a) => `${a} ans`, id: (a) => `${a} tahun`
+  };
+
+  function renderStudentReviews(dict, lang) {
+    const wrap1 = document.querySelector("[data-render='studentReviewsA']");
+    const wrap2 = document.querySelector("[data-render='studentReviewsB']");
+    if (!wrap1 && !wrap2) return;
+    const textFn = STUDENT_REVIEW_TEXT[lang] || STUDENT_REVIEW_TEXT.uz;
+    const courses = STUDENT_COURSES[lang] || STUDENT_COURSES.uz;
+    const ageFn = AGE_LABEL[lang] || AGE_LABEL.uz;
+
+    const cards = STUDENT_NAMES.map((name, i) => {
+      const age = 9 + (i % 9); // 9-17
+      const course = courses[i % courses.length];
+      const stars = "★★★★★";
+      return `
+        <div class="review-card">
+          <div class="stars">${stars}</div>
+          <p>${textFn(name)}</p>
+          <div class="review-person">
+            <div class="review-avatar"><img src="${studentPhoto(i)}" alt="${name}" loading="lazy"></div>
+            <div>
+              <b>${name}</b>
+              <span>${ageFn(age)} · ${course}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    });
+
+    const half = Math.ceil(cards.length / 2);
+    const groupA = cards.slice(0, half);
+    const groupB = cards.slice(half);
+
+    if (wrap1) wrap1.innerHTML = groupA.join("") + groupA.join("");
+    if (wrap2) wrap2.innerHTML = groupB.join("") + groupB.join("");
+  }
+
+  /* --- Parent testimonials (text-based) --- */
+  const PARENT_DATA = {
+    uz: [
+      { n: "Sherzod aka", c: "Aziz otasi", t: "Farzandim CyberKidsga borgandan keyin telefondan ko'ra ko'proq kompyuterda loyiha qilishni yaxshi ko'radigan bo'ldi. Bu juda katta o'zgarish!" },
+      { n: "Gulbahor opa", c: "Madina onasi", t: "Qizim endi mantiqiy fikr yuritishni va vazifalarni bosqichma-bosqich bajarishni o'rgandi. Mentorlarga rahmat!" },
+      { n: "Aziz Rashidov", c: "Sardor otasi", t: "Bu yerda bolalarga shunchaki dars o'tmaydi, ularning qiziqishini uyg'otadi. O'g'lim har kuni darsga sabrsizlik bilan boradi." },
+      { n: "Nodira Yusupova", c: "Nilufar onasi", t: "Sertifikat olganida qizim juda baxtli edi. Endi u kelajakda dasturchi bo'lishni xohlaydi." },
+      { n: "Bahodir Toshmatov", c: "Bekzod otasi", t: "Narxi va sifati mutanosib. Ustozlar har bir bola bilan individual ishlashadi." },
+      { n: "Zarina Karimova", c: "Mariyam onasi", t: "O'qish jarayoni juda qiziqarli tashkil etilgan, qizim hafta oxirini ham darsga sabrsizlik bilan kutadi." }
+    ],
+    ru: [
+      { n: "Шерзод ака", c: "Отец Азиза", t: "После CyberKids мой сын стал больше интересоваться проектами на компьютере, чем телефоном. Это огромное изменение!" },
+      { n: "Гульбахор апа", c: "Мама Мадины", t: "Моя дочь научилась логически мыслить и выполнять задачи по шагам. Спасибо менторам!" },
+      { n: "Азиз Рашидов", c: "Отец Сардора", t: "Здесь детям не просто преподают, а пробуждают интерес. Сын с нетерпением ждёт каждый урок." },
+      { n: "Нодира Юсупова", c: "Мама Нилюфар", t: "Когда дочь получила сертификат, она была очень счастлива. Теперь она хочет стать программистом." },
+      { n: "Баходир Тошматов", c: "Отец Бекзода", t: "Цена и качество соответствуют друг другу. Менторы работают с каждым ребёнком индивидуально." },
+      { n: "Зарина Каримова", c: "Мама Марьям", t: "Процесс обучения очень увлекательный, дочь с нетерпением ждёт занятий даже на выходных." }
+    ],
+    en: [
+      { n: "Sherzod", c: "Aziz's father", t: "After CyberKids, my son became more interested in computer projects than his phone. This is a huge change!" },
+      { n: "Gulbahor", c: "Madina's mother", t: "My daughter learned to think logically and complete tasks step by step. Thanks to the mentors!" },
+      { n: "Aziz Rashidov", c: "Sardor's father", t: "Here, kids aren't just taught — their curiosity is sparked. My son can't wait for class every day." },
+      { n: "Nodira Yusupova", c: "Nilufar's mother", t: "My daughter was so happy when she got her certificate. Now she wants to become a programmer." },
+      { n: "Bahodir Toshmatov", c: "Bekzod's father", t: "The price matches the quality. Mentors work individually with every child." },
+      { n: "Zarina Karimova", c: "Mariyam's mother", t: "The learning process is so engaging that my daughter looks forward to class even on weekends." }
+    ],
+    es: [
+      { n: "Sherzod", c: "Padre de Aziz", t: "Después de CyberKids, mi hijo se interesó más por proyectos en la computadora que por su teléfono. ¡Es un gran cambio!" },
+      { n: "Gulbahor", c: "Madre de Madina", t: "Mi hija aprendió a pensar lógicamente y a completar tareas paso a paso. ¡Gracias a los mentores!" },
+      { n: "Aziz Rashidov", c: "Padre de Sardor", t: "Aquí no solo enseñan a los niños, despiertan su curiosidad. Mi hijo espera con ansias cada clase." },
+      { n: "Nodira Yusupova", c: "Madre de Nilufar", t: "Mi hija estaba muy feliz cuando recibió su certificado. Ahora quiere ser programadora." },
+      { n: "Bahodir Toshmatov", c: "Padre de Bekzod", t: "El precio coincide con la calidad. Los mentores trabajan individualmente con cada niño." },
+      { n: "Zarina Karimova", c: "Madre de Mariyam", t: "El proceso de aprendizaje es tan ameno que mi hija espera las clases incluso los fines de semana." }
+    ],
+    fr: [
+      { n: "Sherzod", c: "Père d'Aziz", t: "Après CyberKids, mon fils s'est davantage intéressé aux projets informatiques qu'à son téléphone. C'est un grand changement !" },
+      { n: "Gulbahor", c: "Mère de Madina", t: "Ma fille a appris à réfléchir de manière logique et à accomplir des tâches étape par étape. Merci aux mentors !" },
+      { n: "Aziz Rashidov", c: "Père de Sardor", t: "Ici, les enfants ne sont pas seulement enseignés, leur curiosité est éveillée. Mon fils attend chaque cours avec impatience." },
+      { n: "Nodira Yusupova", c: "Mère de Nilufar", t: "Ma fille était tellement heureuse en recevant son certificat. Maintenant elle veut devenir programmeuse." },
+      { n: "Bahodir Toshmatov", c: "Père de Bekzod", t: "Le prix correspond à la qualité. Les mentors travaillent individuellement avec chaque enfant." },
+      { n: "Zarina Karimova", c: "Mère de Mariyam", t: "Le processus d'apprentissage est si engageant que ma fille attend les cours même le week-end." }
+    ],
+    id: [
+      { n: "Sherzod", c: "Ayah Aziz", t: "Setelah CyberKids, anak saya lebih tertarik dengan proyek komputer daripada ponselnya. Ini perubahan besar!" },
+      { n: "Gulbahor", c: "Ibu Madina", t: "Anak saya belajar berpikir logis dan menyelesaikan tugas langkah demi langkah. Terima kasih para mentor!" },
+      { n: "Aziz Rashidov", c: "Ayah Sardor", t: "Di sini anak-anak tidak hanya diajar, tetapi rasa ingin tahu mereka dibangkitkan. Anak saya tidak sabar menunggu setiap kelas." },
+      { n: "Nodira Yusupova", c: "Ibu Nilufar", t: "Anak saya sangat senang saat mendapatkan sertifikatnya. Sekarang dia ingin menjadi programmer." },
+      { n: "Bahodir Toshmatov", c: "Ayah Bekzod", t: "Harga sesuai dengan kualitas. Mentor bekerja secara individu dengan setiap anak." },
+      { n: "Zarina Karimova", c: "Ibu Mariyam", t: "Proses belajarnya sangat menarik sehingga anak saya menantikan kelas bahkan di akhir pekan." }
+    ]
+  };
+
+  const PARENT_GENDER = ["m","f","m","f","m","f"];
+  const PARENT_PORTRAIT_IDS = [71,74,77,80,83,86];
+  function parentPhoto(i) {
+    const g = PARENT_GENDER[i] === "m" ? "men" : "women";
+    return `https://yt3.googleusercontent.com/ytc/AIdro_mD1lsAMqAbO1sNXhIvIZXG9jvvMHxHOwQGXR2dnqZdbk4=s900-c-k-c0x00ffffff-no-rj`;
+  }
+
+  function renderParentReviews(dict, lang) {
+    const wrap = document.querySelector("[data-render='parentReviews']");
+    if (!wrap) return;
+    const data = PARENT_DATA[lang] || PARENT_DATA.uz;
+    wrap.innerHTML = data.map((p,i) => `
+      <div class="testimonial-card" data-reveal="up" style="--d:${i*80}ms">
+        <p>"${p.t}"</p>
+        <div class="review-person">
+          <div class="review-avatar"><img src="${parentPhoto(i)}" alt="${p.n}" loading="lazy"></div>
+          <div><b>${p.n}</b><span>${p.c}</span></div>
+        </div>
+      </div>
+    `).join("");
+    observeNew(wrap);
+  }
+
+  function observeNew(container) {
+    container.querySelectorAll("[data-reveal]").forEach(el => {
+      // trigger immediately if already in viewport area, else observe
+      io.observe(el);
+    });
+  }
+
+  /* =========================================================
+     ICON LIBRARY (inline SVG, stroke = currentColor)
+     ========================================================= */
+  function icoMedal(){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="9" r="5"/><path d="M9 13.5 7 21l5-2 5 2-2-7.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;}
+  function icoMentor(){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.2"/><path d="M5 20c0-3.3 3.1-5.5 7-5.5s7 2.2 7 5.5" stroke-linecap="round"/></svg>`;}
+  function icoTutor(){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V7a2 2 0 0 1 2-2h9l5 5v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>`;}
+  function icoCert(){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="13" rx="2"/><circle cx="9" cy="17.5" r="2.5"/><path d="M9 20 7 23M9 20l2 3M14 9h4M14 12h4M7 9h3v3H7z"/></svg>`;}
+  function icoShield(){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3 4 6v6c0 5 4 8 8 9 4-1 8-4 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;}
+  function icoCode(){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m9 8-4 4 4 4M15 8l4 4-4 4M13 4l-2 16" stroke-linecap="round" stroke-linejoin="round"/></svg>`;}
+  function icoBlocks(){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>`;}
+  function icoBrain(){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 4a3 3 0 0 0-3 3v1a3 3 0 0 0-2 5 3 3 0 0 0 2 5v1a3 3 0 0 0 6 0V7a3 3 0 0 0-3-3Z"/><path d="M15 4a3 3 0 0 1 3 3v1a3 3 0 0 1 2 5 3 3 0 0 1-2 5v1a3 3 0 0 1-6 0V7a3 3 0 0 1 3-3Z"/></svg>`;}
+  function icoFlag(){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 21V4M5 4h13l-2.5 3.5L18 11H5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;}
+  function icoSpark(){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v4M12 17v4M4.2 4.2l2.8 2.8M17 17l2.8 2.8M3 12h4M17 12h4M4.2 19.8 7 17M17 7l2.8-2.8" stroke-linecap="round"/></svg>`;}
+  function icoTarget(){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".5" fill="currentColor"/></svg>`;}
+  function icoStar(){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m12 2 2.9 6.3 6.9.9-5 4.8 1.3 6.8L12 17.6 5.9 20.8l1.3-6.8-5-4.8 6.9-.9Z" stroke-linejoin="round"/></svg>`;}
+  function icoCrown(){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8l4 4 5-7 5 7 4-4-2 11H5L3 8Z" stroke-linejoin="round"/></svg>`;}
+  function icoTeam(){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c0-3 2.5-5 6-5s6 2 6 5M10 20c0-3 2.5-5 6-5s6 2 6 5" stroke-linecap="round"/></svg>`;}
+  function icoMic(){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" stroke-linecap="round"/></svg>`;}
+  function icoMentorAvatar(){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7" stroke-linecap="round"/></svg>`;}
+
+  // expose icons for course pages
+  window.CK_ICONS = { icoMedal, icoMentor, icoTutor, icoCert, icoShield, icoCode, icoBlocks, icoBrain, icoFlag, icoSpark, icoTarget, icoStar, icoCrown, icoTeam, icoMic, icoMentorAvatar };
+  window.CK_applyLang = applyLang;
+
+  // Apply saved language now that all dynamic-render constants are initialized
+  applyLang(savedLang);
+});
+
+</script>
+<script>
+/* =========================================================
+   CyberKids — Course detail page renderer
+   Works alongside app.js; hooks into language application.
+   ========================================================= */
+
+(function () {
+  function renderCourseModules(dict) {
+    document.querySelectorAll("[data-render='modules']").forEach(wrap => {
+      const courseKey = wrap.getAttribute("data-course");
+      const modules = dict.courseDetail && dict.courseDetail.modules && dict.courseDetail.modules[courseKey];
+      if (!modules) return;
+      const modLabel = dict.courseDetail.moduleLabel || "Module";
+      wrap.innerHTML = modules.map((m, i) => `
+        <div class="module-card" data-reveal="up" style="--d:${i*90}ms">
+          <div class="mnum">${modLabel} 0${i+1}</div>
+          <h4>${m.t}</h4>
+          <ul>${m.items.map(it => `<li>${it}</li>`).join("")}</ul>
+        </div>
+      `).join("");
+    });
+  }
+
+  function renderPriceIncludes(dict) {
+    document.querySelectorAll("[data-render='priceIncludes']").forEach(wrap => {
+      const items = dict.courseDetail && dict.courseDetail.priceIncludes;
+      if (!items) return;
+      const check = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4L19 6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+      wrap.innerHTML = items.map(it => `<li>${check}<span>${it}</span></li>`).join("");
+    });
+  }
+
+  const target = document.documentElement;
+  const observer = new MutationObserver(() => {
+    const lang = target.getAttribute("lang") || "uz";
+    if (typeof I18N !== "undefined" && I18N[lang]) {
+      renderCourseModules(I18N[lang]);
+      renderPriceIncludes(I18N[lang]);
+      reobserveReveal();
+    }
+  });
+  observer.observe(target, { attributes: true, attributeFilter: ["lang"] });
+
+  window.addEventListener("DOMContentLoaded", () => {
+    setTimeout(() => {
+      const lang = target.getAttribute("lang") || localStorage.getItem("ck_lang") || "uz";
+      if (typeof I18N !== "undefined" && I18N[lang]) {
+        renderCourseModules(I18N[lang]);
+        renderPriceIncludes(I18N[lang]);
+        reobserveReveal();
+      }
+    }, 0);
+  });
+
+  function reobserveReveal() {
+    if (window.__ckReveal) {
+      document.querySelectorAll("[data-reveal]:not(.in-view)").forEach(el => window.__ckReveal.observe(el));
+    }
+  }
+})();
+
+</script>
+<script>
+/* =========================================================
+   CyberKids — Single-file SPA router
+   Routes: #/  #/cyber #/web #/itkids #/ai
+   Plus anchor routes on home: #/about #/courses #/skills
+   #/mentors #/certificates #/reviews #/faq #/register
+   ========================================================= */
+(function () {
+  const ANCHOR_IDS = ["about","courses","skills","mentors","certificates","reviews","faq","register"];
+  const PAGE_IDS = ["home","cyber","web","itkids","ai"];
+
+  function showPage(pageKey) {
+    PAGE_IDS.forEach(id => {
+      const el = document.getElementById("page-" + id);
+      if (!el) return;
+      if (id === pageKey) el.removeAttribute("hidden");
+      else el.setAttribute("hidden", "");
+    });
+  }
+
+  function setActiveNav(routeKey) {
+    document.querySelectorAll(".nav-links a, .mobile-nav a").forEach(a => {
+      a.classList.remove("active");
+      const href = a.getAttribute("href") || "";
+      if (routeKey === "/" && (href === "#/")) a.classList.add("active");
+      else if (href === "#/" + routeKey) a.classList.add("active");
+    });
+  }
+
+  function handleRoute() {
+    let hash = window.location.hash || "#/";
+    hash = hash.replace(/^#\/?/, ""); // strip "#/" or "#"
+
+    if (hash === "") {
+      showPage("home");
+      setActiveNav("/");
+      window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
+      return;
+    }
+
+    if (PAGE_IDS.includes(hash) && hash !== "home") {
+      showPage(hash);
+      setActiveNav(hash);
+      window.scrollTo({ top: 0, behavior: "auto" });
+      return;
+    }
+
+    if (ANCHOR_IDS.includes(hash)) {
+      showPage("home");
+      setActiveNav("/");
+      // wait a tick for layout
+      requestAnimationFrame(() => {
+        const target = document.getElementById(hash);
+        if (target) {
+          const headerH = document.querySelector(".site-header")?.offsetHeight || 0;
+          const top = target.getBoundingClientRect().top + window.scrollY - headerH - 10;
+          window.scrollTo({ top, behavior: "smooth" });
+        }
+      });
+      return;
+    }
+
+    // fallback
+    showPage("home");
+    setActiveNav("/");
+  }
+
+  window.addEventListener("hashchange", handleRoute);
+  window.addEventListener("DOMContentLoaded", () => {
+    handleRoute();
+    // re-trigger scroll reveal for the now-visible page
+    setTimeout(() => {
+      document.querySelectorAll("[data-reveal]:not(.in-view)").forEach(el => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < window.innerHeight + 100) el.classList.add("in-view");
+      });
+      if (window.__ckReveal) {
+        document.querySelectorAll("[data-reveal]:not(.in-view)").forEach(el => window.__ckReveal.observe(el));
+      }
+    }, 50);
+  });
+})();
+
+</script>
+</body>
+</html>
