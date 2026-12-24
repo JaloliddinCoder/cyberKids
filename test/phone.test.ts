@@ -22,8 +22,19 @@ describe('normalizePhone', () => {
     '+901234567',
     ' +90 123 45 67',
     '(+90) 123 45 67',
+    // Only digits, spaces and + - ( ) . may appear.
+    '90 123 45 67abc',
+    'tel: 901234567',
+    '90/123/45/67',
+    '901234567\n',
   ])('rejects %j', (raw) => {
     expect(normalizePhone(raw)).toBeNull();
+  });
+});
+
+describe('normalizePhone with pasted spacing', () => {
+  it('accepts the non-breaking spaces that contact apps paste', () => {
+    expect(normalizePhone('+998\u00a090\u202f123 45 67')).toBe('+998901234567');
   });
 });
 
