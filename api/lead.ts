@@ -2,7 +2,7 @@ import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { loadConfig } from './_lib/config.js';
 import { buildDeps } from './_lib/deps.js';
 import { createLead, type Deps } from './_lib/leads.js';
-import { rateLimit } from './_lib/ratelimit.js';
+import { rateLimit, releaseHit } from './_lib/ratelimit.js';
 import { parseLeadInput } from './_lib/validate.js';
 
 /** The caller's address. Vercel overwrites `x-forwarded-for`, so a client cannot forge it there. */
@@ -28,8 +28,11 @@ export function makeHandler(getDeps: () => Deps) {
       res.status(405).json({ ok: false });
       return;
     }
-    // Before anything else, so that bad and spam posts count too.
-    if (!rateLimit(clientAddress(req), Date.now())) {
+    // Counted before anything else and given back only once a lead is stored, so spam, bad
+    // input and errors use up the limit while real sign-ups do not.
+    const address = clientAddress(req);
+    const receivedAt = Date.now();
+    if (!rateLimit(address, receivedAt)) {
       res.status(429).json({ ok: false, error: 'rate' });
       return;
     }
@@ -47,6 +50,7 @@ export function makeHandler(getDeps: () => Deps) {
 
     try {
       const { id } = await createLead(getDeps(), parsed.input);
+      releaseHit(address, receivedAt);
       res.status(200).json({ ok: true, id });
     } catch {
       // The error may quote a parent's data, so only the fact is logged.

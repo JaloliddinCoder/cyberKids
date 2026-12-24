@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { bearerMatches, secretMatches } from '../api/_lib/auth.js';
 import { buildDeps } from '../api/_lib/deps.js';
 import { createLead, type Deps } from '../api/_lib/leads.js';
-import { rateLimit, resetRateLimit } from '../api/_lib/ratelimit.js';
+import { rateLimit, releaseHit, resetRateLimit } from '../api/_lib/ratelimit.js';
 import { MemoryStore } from '../api/_lib/store.js';
 import type { TelegramApi } from '../api/_lib/telegram.js';
 import cronHandler, { makeHandler as makeCron } from '../api/cron/remind.js';
@@ -164,49 +164,75 @@ describe('POST /api/lead', () => {
     expect(await store.listLeads()).toEqual([]);
   });
 
-  it('answers 429 to the 6th request from one address within an hour', async () => {
-    for (let n = 1; n <= 5; n++) {
-      expect((await call(handler, submit())).status).toBe(200);
-    }
+  const bad = (ip?: string) => submit(form({ phone: 'x' }), ip);
+  const times = async (count: number, req: () => VercelRequest) => {
+    const statuses: number[] = [];
+    for (let n = 1; n <= count; n++) statuses.push((await call(handler, req())).status);
+    return statuses;
+  };
+  const refused = { status: 429, body: { ok: false, error: 'rate' } };
 
-    expect(await call(handler, submit())).toEqual({
-      status: 429,
-      body: { ok: false, error: 'rate' },
-    });
-    expect(await store.listLeads()).toHaveLength(5);
+  it('answers 429 to the 11th invalid post from one address within an hour', async () => {
+    expect(await times(10, () => bad())).toEqual(Array(10).fill(400));
+
+    expect(await call(handler, bad())).toEqual(refused);
+    // The address is blocked as a whole, a good form included; others are not.
+    expect(await call(handler, submit())).toEqual(refused);
+    expect(await store.listLeads()).toEqual([]);
     expect((await call(handler, submit(form(), '198.51.100.9'))).status).toBe(200);
   });
 
-  it('counts rejected and spam posts towards the limit', async () => {
-    for (let n = 1; n <= 3; n++) await call(handler, submit(form({ phone: 'x' })));
-    for (let n = 1; n <= 2; n++) await call(handler, submit(form({ website: 'spam' })));
+  it.each([
+    ['Telegram is up', false],
+    ['Telegram is down', true],
+  ])('does not count stored leads while %s', async (_when, down) => {
+    if (down) sendMessage.mockRejectedValue(new Error('down'));
 
-    expect((await call(handler, submit())).status).toBe(429);
+    expect(await times(12, () => submit())).toEqual(Array(12).fill(200));
+    expect(await store.listLeads()).toHaveLength(12);
+    // None of the 12 took a place: all 10 are still free.
+    expect(await times(11, () => bad())).toEqual([...Array(10).fill(400), 429]);
+  });
+
+  it('counts spam posts towards the limit', async () => {
+    expect(await times(10, () => submit(form({ website: 'spam' })))).toEqual(Array(10).fill(200));
+
+    expect(await call(handler, submit())).toEqual(refused);
     expect(await store.listLeads()).toEqual([]);
   });
 
-  it('does not count requests that are not POSTs', async () => {
-    const get = request({ method: 'GET', headers: { 'x-forwarded-for': '203.0.113.7' } });
-    for (let n = 1; n <= 6; n++) await call(handler, get);
+  it('counts posts that fail to save towards the limit', async () => {
+    const append = vi.spyOn(store, 'appendLead').mockRejectedValue(new Error('down'));
 
-    expect((await call(handler, submit())).status).toBe(200);
+    expect(await times(10, () => submit())).toEqual(Array(10).fill(500));
+    expect(await call(handler, submit())).toEqual(refused);
+    expect(append).toHaveBeenCalledTimes(10);
+  });
+
+  it('does not count requests that are not POSTs', async () => {
+    const get = () => request({ method: 'GET', headers: { 'x-forwarded-for': '203.0.113.7' } });
+    await times(11, get);
+
+    expect((await call(handler, bad())).status).toBe(400);
   });
 
   it('keys the limit by the first x-forwarded-for entry', async () => {
-    for (let n = 1; n <= 5; n++) await call(handler, submit(form(), `203.0.113.7, 10.0.0.${n}`));
+    let hop = 0;
+    await times(10, () => bad(`203.0.113.7, 10.0.0.${++hop}`));
 
-    expect((await call(handler, submit(form(), '203.0.113.7'))).status).toBe(429);
+    expect((await call(handler, bad('203.0.113.7'))).status).toBe(429);
   });
 
   it('falls back to the socket address, then to "unknown"', async () => {
-    const bySocket = (remoteAddress: string) =>
-      request({ body: form(), socket: { remoteAddress } });
-    for (let n = 1; n <= 5; n++) await call(handler, bySocket('192.0.2.1'));
-    expect((await call(handler, bySocket('192.0.2.1'))).status).toBe(429);
-    expect((await call(handler, bySocket('192.0.2.2'))).status).toBe(200);
+    const bySocket = (remoteAddress: string) => () =>
+      request({ body: form({ phone: 'x' }), socket: { remoteAddress } });
+    await times(10, bySocket('192.0.2.1'));
+    expect((await call(handler, bySocket('192.0.2.1')())).status).toBe(429);
+    expect((await call(handler, bySocket('192.0.2.2')())).status).toBe(400);
 
-    for (let n = 1; n <= 5; n++) await call(handler, request({ body: form() }));
-    expect((await call(handler, request({ body: form() }))).status).toBe(429);
+    const anonymous = () => request({ body: form({ phone: 'x' }) });
+    await times(10, anonymous);
+    expect((await call(handler, anonymous())).status).toBe(429);
   });
 
   it('answers 500 and logs nothing personal when the lead cannot be saved', async () => {
@@ -445,11 +471,11 @@ describe('GET /api/stats', () => {
 describe('rateLimit', () => {
   const HOUR = 3_600_000;
 
-  it('allows 5 hits per key in any hour', () => {
-    const hits = [0, 1, 2, 3, 4].map((n) => rateLimit('a', n * 1000));
-    expect(hits).toEqual([true, true, true, true, true]);
-    expect(rateLimit('a', 5000)).toBe(false);
-    expect(rateLimit('b', 5000)).toBe(true);
+  it('allows 10 hits per key in any hour', () => {
+    const hits = Array.from({ length: 10 }, (_, n) => rateLimit('a', n * 1000));
+    expect(hits).toEqual(Array(10).fill(true));
+    expect(rateLimit('a', 10_000)).toBe(false);
+    expect(rateLimit('b', 10_000)).toBe(true);
     expect(rateLimit('a', HOUR - 1)).toBe(false);
     // The first hit is now an hour old, so one place is free.
     expect(rateLimit('a', HOUR)).toBe(true);
@@ -460,6 +486,17 @@ describe('rateLimit', () => {
     expect(rateLimit('a', 0, 1, 1000)).toBe(true);
     expect(rateLimit('a', 999, 1, 1000)).toBe(false);
     expect(rateLimit('a', 1000, 1, 1000)).toBe(true);
+  });
+
+  it('gives back one released hit', () => {
+    rateLimit('a', 5, 2);
+    rateLimit('a', 5, 2);
+    releaseHit('a', 5);
+    releaseHit('a', 99);
+    releaseHit('nobody', 5);
+
+    expect(rateLimit('a', 6, 2)).toBe(true);
+    expect(rateLimit('a', 6, 2)).toBe(false);
   });
 
   it('forgets everything on reset', () => {
