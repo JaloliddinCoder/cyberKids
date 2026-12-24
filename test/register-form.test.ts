@@ -214,7 +214,7 @@ describe('sending the form', () => {
     );
     expect(field('childName').value).toBe('');
     expect(field('phone').value).toBe('');
-    expect(button().textContent).toBe('Yuborish');
+    expect(button().textContent).toBe('Sinov darsiga yozilish');
     expect(errorBox().textContent).toBe('');
   });
 
@@ -236,7 +236,7 @@ describe('sending the form', () => {
     expect(select('course').value).toBe('web');
     expect(select('source').value).toBe('tanish');
     expect(button().disabled).toBe(false);
-    expect(button().textContent).toBe('Yuborish');
+    expect(button().textContent).toBe('Sinov darsiga yozilish');
   });
 
   /** Like the real fetch: without a reply it settles only if its signal aborts it. */
@@ -257,7 +257,7 @@ describe('sending the form', () => {
 
     expect(errorBox().textContent).toBe(UZ_ERROR);
     expect(button().disabled).toBe(false);
-    expect(button().textContent).toBe('Yuborish');
+    expect(button().textContent).toBe('Sinov darsiga yozilish');
     expect(field('childName').value).toBe('Ali');
     expect(field('phone').value).toBe('90 123 45 67');
   });
@@ -305,6 +305,6 @@ describe('sending the form', () => {
     );
     const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(JSON.parse(init.body as string).lang).toBe('en');
-    expect(button().textContent).toBe('Submit');
+    expect(button().textContent).toBe('Book a trial lesson');
   });
 });
