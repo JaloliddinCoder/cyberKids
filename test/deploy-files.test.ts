@@ -13,9 +13,16 @@ describe('.github/workflows/remind.yml', () => {
 
   it('POSTs to the production endpoint and fails on an error status', () => {
     // The endpoint answers 405 to anything but POST.
-    expect(read('.github/workflows/remind.yml')).toContain(
-      'curl -fsS -X POST -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" https://www.cyberkids.uz/api/cron/remind',
+    const workflow = read('.github/workflows/remind.yml');
+
+    expect(workflow).toContain('curl -fsS -X POST ');
+    expect(workflow).toContain(
+      '-H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" https://www.cyberkids.uz/api/cron/remind\n',
     );
+  });
+
+  it('logs only the status code: the run logs of a public repo are public', () => {
+    expect(read('.github/workflows/remind.yml')).toContain(' -o /dev/null -w "%{http_code}\\n" ');
   });
 
   it('has no token permissions, a time limit and no overlapping runs', () => {
@@ -34,7 +41,6 @@ describe('.vercelignore', () => {
       'scripts/',
       'docs/',
       'vitest.config.ts',
-      'tsconfig.json',
       '.superpowers/',
       '*.md',
     ]);

@@ -19,4 +19,4 @@ jobs:
     timeout-minutes: 2
     steps:
       - run: |
-          curl -fsS -X POST -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" https://www.cyberkids.uz/api/cron/remind
+          curl -fsS -X POST -o /dev/null -w "%{http_code}\n" -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" https://www.cyberkids.uz/api/cron/remind
