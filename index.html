@@ -877,6 +877,7 @@ section.tight { padding: 70px 0; }
   top: -200px; right: -200px;
 }
 .form-grid { display: grid; gap: 16px; position: relative; z-index: 1; }
+.hp-field { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .field { display: grid; gap: 8px; }
 .field label {
@@ -1442,15 +1443,15 @@ footer {
     </div>
 
     <div class="register-wrap" data-reveal="scale">
-      <form class="form-grid" id="registerForm">
+      <form class="form-grid" id="registerForm" method="post">
         <div class="form-row">
           <div class="field">
             <label data-i18n="form.name">Farzandingiz ismi</label>
-            <input type="text" required>
+            <input type="text" name="childName" maxlength="60" required>
           </div>
           <div class="field">
             <label data-i18n="form.phone">Telefon raqami</label>
-            <input type="tel" placeholder="+998 __ ___ __ __" required>
+            <input type="tel" name="phone" placeholder="+998 __ ___ __ __" required>
           </div>
           <!-- <div class="field">
             <label data-i18n="form.age">Yoshi</label>
@@ -1467,11 +1468,20 @@ footer {
             <input type="tel" placeholder="+998 __ ___ __ __" required>
           </div> -->
         </div>
-        <!-- <div class="field">
+        <div class="field">
           <label data-i18n="form.course">Kursni tanlang</label>
-          <select id="courseSelect" required></select>
-        </div> -->
+          <select id="courseSelect" name="course"></select>
+        </div>
+        <div class="field">
+          <label data-i18n="form.source">Bizni qayerdan bildingiz?</label>
+          <select id="sourceSelect" name="source"></select>
+        </div>
+        <div class="hp-field" aria-hidden="true">
+          <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        </div>
         <button type="submit" class="btn btn-primary btn-block" style="margin-top:10px;" data-i18n="form.submit">Yuborish</button>
+        <p style="font-size:.8rem;color:var(--text-faint);text-align:center;" data-i18n="form.consent">Yuborish orqali ma'lumotlaringiz siz bilan bog'lanish uchun ishlatilishiga rozilik bildirasiz.</p>
+        <p role="alert" style="color:#e5484d;font-weight:600;text-align:center;"></p>
       </form>
 
       <div class="contact-block">
@@ -1951,7 +1961,14 @@ uz: {
   ],
   registerTitle: "Ro'yxatdan o'tish",
   registerSub: "Bolangizni kelajak sari birinchi qadamini bosishga yordam bering",
-  form: { name: "Farzandingiz ismi", age: "Yoshi", parent: "Ota-ona ismi", phone: "Telefon raqami", course: "Kursni tanlang", submit: "Yuborish" },
+  form: { name: "Farzandingiz ismi", age: "Yoshi", parent: "Ota-ona ismi", phone: "Telefon raqami", course: "Kursni tanlang", submit: "Yuborish",
+    courseOptional: "Kurs (ixtiyoriy)",
+    courseUnknown: "Bilmayman / maslahat kerak",
+    source: "Bizni qayerdan bildingiz?",
+    sourceOptions: ["Instagram", "Telegram", "Tanish-bilish", "Google", "Boshqa"],
+    consent: "Yuborish orqali ma'lumotlaringiz siz bilan bog'lanish uchun ishlatilishiga rozilik bildirasiz.",
+    sending: "Yuborilmoqda...",
+    error: "Ariza yuborilmadi. Iltimos, qo'ng'iroq qiling:" },
   contact: { phone: "Telefon", address: "Manzil", addrVal: "Online", workTime: "Ish vaqti", workVal: "Dushanba – Shanba, 09:00 – 22:00" },
   footer: { desc: "9–17 yoshdagi bolalar uchun zamonaviy IT ta'lim markazi.", links: "Havolalar", coursesCol: "Kurslar", contactsCol: "Aloqa", rights: "Barcha huquqlar himoyalangan", designed: "Tomonidan ishlab chiqilgan: CberKids IT academy" },
   courseDetail: {
@@ -2059,7 +2076,14 @@ ru: {
   ],
   registerTitle: "Регистрация",
   registerSub: "Помогите своему ребёнку сделать первый шаг в будущее",
-  form: { name: "Имя ребёнка", age: "Возраст", parent: "Имя родителя", phone: "Номер телефона", course: "Выберите курс", submit: "Отправить" },
+  form: { name: "Имя ребёнка", age: "Возраст", parent: "Имя родителя", phone: "Номер телефона", course: "Выберите курс", submit: "Отправить",
+    courseOptional: "Курс (необязательно)",
+    courseUnknown: "Не знаю / нужна консультация",
+    source: "Откуда вы о нас узнали?",
+    sourceOptions: ["Instagram", "Telegram", "От знакомых", "Google", "Другое"],
+    consent: "Отправляя форму, вы соглашаетесь на использование ваших данных для связи с вами.",
+    sending: "Отправка...",
+    error: "Заявка не отправлена. Пожалуйста, позвоните:" },
   contact: { phone: "Телефон", address: "Адрес", addrVal: "Гиждуван, Бухарская область, Узбекистан", workTime: "Время работы", workVal: "Понедельник – Субота, 09:00 – 19:00" },
   footer: { desc: "Современный IT-центр для детей 9–17 лет.", links: "Ссылки", coursesCol: "Курсы", contactsCol: "Контакты", rights: "Все права защищены", designed: "Разработано: EzguTech, Гиждуван" },
   courseDetail: {
@@ -2167,7 +2191,14 @@ en: {
   ],
   registerTitle: "Register",
   registerSub: "Help your child take the first step toward the future",
-  form: { name: "Child's name", age: "Age", parent: "Parent's name", phone: "Phone number", course: "Choose a course", submit: "Submit" },
+  form: { name: "Child's name", age: "Age", parent: "Parent's name", phone: "Phone number", course: "Choose a course", submit: "Submit",
+    courseOptional: "Course (optional)",
+    courseUnknown: "Not sure / need advice",
+    source: "How did you hear about us?",
+    sourceOptions: ["Instagram", "Telegram", "Friends or family", "Google", "Other"],
+    consent: "By submitting, you agree that your details will be used to contact you.",
+    sending: "Sending...",
+    error: "Your application was not sent. Please call:" },
   contact: { phone: "Phone", address: "Address", addrVal: "Gijduvan, Bukhara region, Uzbekistan", workTime: "Working hours", workVal: "Monday – Saturday, 09:00 – 19:00" },
   footer: { desc: "A modern IT center for children aged 9–17.", links: "Links", coursesCol: "Courses", contactsCol: "Contact", rights: "All rights reserved", designed: "Designed by EzguTech, Gijduvan" },
   courseDetail: {
@@ -2275,7 +2306,14 @@ es: {
   ],
   registerTitle: "Registro",
   registerSub: "Ayuda a tu hijo a dar el primer paso hacia el futuro",
-  form: { name: "Nombre del niño/a", age: "Edad", parent: "Nombre del padre/madre", phone: "Número de teléfono", course: "Elige un curso", submit: "Enviar" },
+  form: { name: "Nombre del niño/a", age: "Edad", parent: "Nombre del padre/madre", phone: "Número de teléfono", course: "Elige un curso", submit: "Enviar",
+    courseOptional: "Curso (opcional)",
+    courseUnknown: "No lo sé / necesito asesoramiento",
+    source: "¿Cómo nos conociste?",
+    sourceOptions: ["Instagram", "Telegram", "Amigos o familiares", "Google", "Otro"],
+    consent: "Al enviar, aceptas que tus datos se utilicen para ponernos en contacto contigo.",
+    sending: "Enviando...",
+    error: "No se pudo enviar la solicitud. Por favor, llama al:" },
   contact: { phone: "Teléfono", address: "Dirección", addrVal: "Gijduvan, región de Bujará, Uzbekistán", workTime: "Horario", workVal: "Lunes – Sábado, 09:00 – 19:00" },
   footer: { desc: "Un centro de TI moderno para niños de 9 a 17 años.", links: "Enlaces", coursesCol: "Cursos", contactsCol: "Contacto", rights: "Todos los derechos reservados", designed: "Diseñado por EzguTech, Gijduvan" },
   courseDetail: {
@@ -2383,7 +2421,14 @@ fr: {
   ],
   registerTitle: "Inscription",
   registerSub: "Aidez votre enfant à faire le premier pas vers l'avenir",
-  form: { name: "Nom de l'enfant", age: "Âge", parent: "Nom du parent", phone: "Numéro de téléphone", course: "Choisissez un cours", submit: "Envoyer" },
+  form: { name: "Nom de l'enfant", age: "Âge", parent: "Nom du parent", phone: "Numéro de téléphone", course: "Choisissez un cours", submit: "Envoyer",
+    courseOptional: "Cours (facultatif)",
+    courseUnknown: "Je ne sais pas / besoin de conseils",
+    source: "Comment nous avez-vous connus ?",
+    sourceOptions: ["Instagram", "Telegram", "Proches ou amis", "Google", "Autre"],
+    consent: "En envoyant ce formulaire, vous acceptez que vos données soient utilisées pour vous contacter.",
+    sending: "Envoi en cours...",
+    error: "Votre demande n'a pas été envoyée. Veuillez appeler le :" },
   contact: { phone: "Téléphone", address: "Adresse", addrVal: "Gijduvan, région de Boukhara, Ouzbékistan", workTime: "Heures d'ouverture", workVal: "Lundi – Samedi, 09:00 – 19:00" },
   footer: { desc: "Un centre informatique moderne pour les enfants de 9 à 17 ans.", links: "Liens", coursesCol: "Cours", contactsCol: "Contact", rights: "Tous droits réservés", designed: "Conçu par EzguTech, Gijduvan" },
   courseDetail: {
@@ -2491,7 +2536,14 @@ id: {
   ],
   registerTitle: "Daftar",
   registerSub: "Bantu anak Anda mengambil langkah pertama menuju masa depan",
-  form: { name: "Nama anak", age: "Usia", parent: "Nama orang tua", phone: "Nomor telepon", course: "Pilih kursus", submit: "Kirim" },
+  form: { name: "Nama anak", age: "Usia", parent: "Nama orang tua", phone: "Nomor telepon", course: "Pilih kursus", submit: "Kirim",
+    courseOptional: "Kursus (opsional)",
+    courseUnknown: "Belum tahu / perlu konsultasi",
+    source: "Dari mana Anda mengetahui kami?",
+    sourceOptions: ["Instagram", "Telegram", "Teman atau keluarga", "Google", "Lainnya"],
+    consent: "Dengan mengirim, Anda setuju data Anda digunakan untuk menghubungi Anda.",
+    sending: "Mengirim...",
+    error: "Pendaftaran tidak terkirim. Silakan hubungi:" },
   contact: { phone: "Telepon", address: "Alamat", addrVal: "Gijduvan, wilayah Bukhara, Uzbekistan", workTime: "Jam kerja", workVal: "Senin – Sabtu, 09:00 – 19:00" },
   footer: { desc: "Pusat IT modern untuk anak usia 9–17 tahun.", links: "Tautan", coursesCol: "Kursus", contactsCol: "Kontak", rights: "Semua hak dilindungi", designed: "Dirancang oleh EzguTech, Gijduvan" },
   courseDetail: {
@@ -2533,6 +2585,7 @@ id: {
 const LANG_ORDER = ["uz","ru","en","es","fr","id"];
 
 </script>
+<script src="js/lead-form.js" defer></script>
 <script>
 /* =========================================================
    CyberKids IT School — Main application script
@@ -2675,10 +2728,17 @@ document.addEventListener("DOMContentLoaded", () => {
   /* ---------- REGISTER FORM ---------- */
   const regForm = document.getElementById("registerForm");
   if (regForm) {
-    regForm.addEventListener("submit", (e) => {
+    const leadForm = window.CKLeadForm;
+    const startedAt = Date.now();
+    const utm = leadForm && leadForm.captureUtm(location.search, sessionStorage);
+    const button = regForm.querySelector("button[type='submit']");
+    const errorBox = regForm.querySelector("[role='alert']");
+    const currentLang = () => localStorage.getItem("ck_lang") || "uz";
+
+    regForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const lang = localStorage.getItem("ck_lang") || "uz";
-      const dict = I18N[lang];
+      if (button.disabled) return;
+      const lang = currentLang();
       const msgs = {
         uz: "Rahmat! Arizangiz qabul qilindi. Tez orada siz bilan bog'lanamiz.",
         ru: "Спасибо! Ваша заявка принята. Мы скоро с вами свяжемся.",
@@ -2687,8 +2747,27 @@ document.addEventListener("DOMContentLoaded", () => {
         fr: "Merci! Votre demande a été reçue. Nous vous contacterons bientôt.",
         id: "Terima kasih! Pendaftaran Anda telah diterima. Kami akan segera menghubungi Anda."
       };
-      alert(msgs[lang] || msgs.uz);
-      regForm.reset();
+      errorBox.textContent = "";
+      button.disabled = true;
+      button.textContent = I18N[lang].form.sending;
+      try {
+        const payload = leadForm.buildPayload(regForm, { utm, referrer: document.referrer, lang, startedAt, now: Date.now() });
+        const response = await fetch("/api/lead", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const result = await response.json();
+        if (!response.ok || !result.ok) throw new Error("lead not accepted");
+        alert(msgs[lang] || msgs.uz);
+        regForm.reset();
+      } catch {
+        const phone = leadForm ? leadForm.FALLBACK_PHONE : "";
+        errorBox.textContent = `${I18N[currentLang()].form.error} ${phone}`;
+      } finally {
+        button.disabled = false;
+        button.textContent = I18N[currentLang()].form.submit;
+      }
     });
   }
 
@@ -2703,6 +2782,7 @@ document.addEventListener("DOMContentLoaded", () => {
     renderFAQ(dict);
     renderAdvantages(dict);
     renderCourseSelect(dict);
+    renderSourceSelect(dict);
     renderMarquee(dict);
   }
 
@@ -2753,8 +2833,22 @@ document.addEventListener("DOMContentLoaded", () => {
     const sel = document.querySelector("#courseSelect");
     if (!sel) return;
     const keys = ["cyber","web","itkids","ai"];
-    sel.innerHTML = `<option value="">${dict.form.course}</option>` +
-      keys.map(k => `<option value="${k}">${dict.courseNames[k]} — ${dict.durations[k]}</option>`).join("");
+    const chosen = sel.value;
+    sel.innerHTML = `<option value="">${dict.form.courseOptional}</option>` +
+      keys.map(k => `<option value="${k}">${dict.courseNames[k]} — ${dict.durations[k]}</option>`).join("") +
+      `<option value="bilmayman">${dict.form.courseUnknown}</option>`;
+    sel.value = chosen;
+  }
+
+  /* --- "Where did you hear about us" select in form --- */
+  function renderSourceSelect(dict) {
+    const sel = document.querySelector("#sourceSelect");
+    if (!sel) return;
+    const keys = ["instagram","telegram","tanish","google","boshqa"];
+    const chosen = sel.value;
+    sel.innerHTML = `<option value="">${dict.form.source}</option>` +
+      keys.map((k,i) => `<option value="${k}">${dict.form.sourceOptions[i]}</option>`).join("");
+    sel.value = chosen;
   }
 
   /* --- Skills (future skills grid) --- */
