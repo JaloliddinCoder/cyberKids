@@ -33,6 +33,8 @@ export type Stats = {
 
 const MINUTE = 60_000;
 const DUPLICATE_WINDOW_SECONDS = 30 * 24 * 60 * 60;
+// A younger lead may still be in createLead, about to store its own message id.
+const RESEND_GRACE_MS = 120_000;
 const NO_VALUE = "(yo'q)";
 
 /**
@@ -177,7 +179,8 @@ export async function runReminders(deps: Deps): Promise<{ reminded: number; rese
   let resent = 0;
 
   for (const lead of leads) {
-    if (lead.telegramMessageId !== null) continue;
+    const age = now.getTime() - lead.createdAt.getTime();
+    if (lead.telegramMessageId !== null || age < RESEND_GRACE_MS) continue;
     lead.telegramMessageId = await sendCard(deps, lead, findDuplicate(lead, leads), 'resend');
     if (lead.telegramMessageId !== null) resent++;
   }

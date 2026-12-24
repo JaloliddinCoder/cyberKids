@@ -411,6 +411,36 @@ describe('runReminders', () => {
     expect(await runReminders(deps)).toEqual({ reminded: 0, resent: 0 });
   });
 
+  describe('a lead with no card yet', () => {
+    const runAfter = async (ms: number) => {
+      const context = setup();
+      context.tg.sendMessage.mockRejectedValueOnce(down());
+      await createLead(context.deps, input());
+      context.clock.now = new Date(context.clock.now.getTime() + ms);
+      return { ...context, result: await runReminders(context.deps) };
+    };
+
+    it('is left to createLead for the first 2 minutes', async () => {
+      for (const ms of [30_000, 119_999]) {
+        const { result, tg, store } = await runAfter(ms);
+
+        expect(result).toEqual({ reminded: 0, resent: 0 });
+        expect(tg.sent).toEqual([]);
+        expect(await store.getLead(1)).toMatchObject({ telegramMessageId: null });
+      }
+    });
+
+    it('gets its card from the cron after that', async () => {
+      for (const ms of [120_000, 180_000]) {
+        const { result, tg, store } = await runAfter(ms);
+
+        expect(result).toEqual({ reminded: 0, resent: 1 });
+        expect(tg.sent).toHaveLength(1);
+        expect(await store.getLead(1)).toMatchObject({ telegramMessageId: 501 });
+      }
+    });
+  });
+
   it('reminds on the card it has just re-sent', async () => {
     const { deps, clock, tg } = setup();
     tg.sendMessage.mockRejectedValueOnce(down());
