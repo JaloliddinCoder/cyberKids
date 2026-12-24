@@ -2,7 +2,7 @@ import { tashkentDay, tashkentTime } from './hours.js';
 import { changeStage, createLead, type Deps } from './leads.js';
 import { normalizePhone } from './phone.js';
 import { escapeHtml, parseCallback } from './render.js';
-import { SOURCES, STAGES, STAGE_BUTTON } from './stages.js';
+import { SOURCES, STAGE_BUTTON } from './stages.js';
 import type { Lead, StageEvent } from './types.js';
 import type { LeadInput } from './validate.js';
 
@@ -12,7 +12,9 @@ const MAX_NAME = 60;
 const UNCALLED_SHOWN = 5;
 const SECTION_LINES = 30;
 const EMPTY = '—';
+const OPEN_STAGES = ['yangi', 'qongiroq', 'sinov', 'keldi'] as const;
 const SAVE_FAILED = "⚠️ Saqlab bo'lmadi. Birozdan keyin qayta urinib ko'ring.";
+const TAP_FAILED = '⚠️ Saqlanmadi, qayta bosing';
 
 const FORMAT_ERROR =
   'Format: /yangi <ism> <telefon> [manba] [qayta]\nMasalan: /yangi Ali +998 90 123 45 67 instagram';
@@ -71,7 +73,7 @@ const section = (lines: string[]): string[] => {
   return hidden > 0 ? [...lines.slice(0, SECTION_LINES), `… va yana ${hidden} ta`] : lines;
 };
 
-/** How many leads are at each stage, and who has waited longest for a call. */
+/** How many leads are at each open stage, and who has waited longest for a call. */
 export function renderHolat(leads: Lead[], _now: Date): string {
   const uncalled = leads
     .filter((lead) => lead.stage === 'yangi')
@@ -80,7 +82,7 @@ export function renderHolat(leads: Lead[], _now: Date): string {
 
   return [
     '📊 Holat',
-    ...STAGES.map(
+    ...OPEN_STAGES.map(
       (stage) => `${STAGE_BUTTON[stage]}: ${leads.filter((lead) => lead.stage === stage).length}`,
     ),
     '',
@@ -142,6 +144,9 @@ async function onCallback(
     const result = await changeStage(deps, tap.id, tap.stage, userName(from));
     if (result === 'changed') reply = 'Saqlandi';
     if (result === 'missing') reply = 'Ariza topilmadi';
+  } catch (error) {
+    reply = TAP_FAILED;
+    throw error;
   } finally {
     await deps.tg.answerCallbackQuery(id, reply);
   }

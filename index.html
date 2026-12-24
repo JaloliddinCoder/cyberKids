@@ -2750,21 +2750,26 @@ document.addEventListener("DOMContentLoaded", () => {
       errorBox.textContent = "";
       button.disabled = true;
       button.textContent = I18N[lang].form.sending;
+      /* A request that hangs must still end in the error below. Older Safari has no AbortSignal.timeout. */
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 25000);
       try {
         const payload = leadForm.buildPayload(regForm, { utm, referrer: document.referrer, lang, startedAt, now: Date.now() });
         const response = await fetch("/api/lead", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
+          body: JSON.stringify(payload),
+          signal: controller.signal
         });
         const result = await response.json();
         if (!response.ok || !result.ok) throw new Error("lead not accepted");
         alert(msgs[lang] || msgs.uz);
         regForm.reset();
       } catch {
-        const phone = leadForm ? leadForm.FALLBACK_PHONE : "";
+        const phone = leadForm ? leadForm.FALLBACK_PHONE : "+998 95 868 72 02";
         errorBox.textContent = `${I18N[currentLang()].form.error} ${phone}`;
       } finally {
+        clearTimeout(timer);
         button.disabled = false;
         button.textContent = I18N[currentLang()].form.submit;
       }

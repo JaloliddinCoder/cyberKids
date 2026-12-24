@@ -86,6 +86,7 @@ Kerak bo'ladi: [Node.js 24 LTS](https://nodejs.org) va `cyberKids` repo'ning kom
 Terminal oching va `cyberKids` papkasiga kiring. Merge'dan **oldin** `feat/lead-bot` branch'ida ishlaysiz:
 
 ```bash
+git fetch origin
 git checkout feat/lead-bot
 npm ci
 ```

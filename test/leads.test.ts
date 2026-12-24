@@ -561,6 +561,20 @@ describe('stats', () => {
     });
   });
 
+  it('counts a rejected lead as yangi, with or without its events', async () => {
+    const { deps, store } = setup();
+    await createLead(deps, input());
+    await changeStage(deps, 1, 'rad', 'Admin');
+    vi.spyOn(store, 'appendEvent').mockRejectedValue(down());
+    await createLead(deps, input());
+    await changeStage(deps, 2, 'rad', 'Admin');
+
+    const result = await stats(deps, FROM, TO);
+
+    expect(result.total).toBe(2);
+    expect(result.reached).toEqual({ yangi: 2, qongiroq: 0, sinov: 0, keldi: 0, yozildi: 0 });
+  });
+
   it('takes leads created in [from, to)', async () => {
     const { deps, clock } = setup();
     for (const now of [new Date(FROM.getTime() - 1000), FROM, new Date(TO.getTime() - 1000), TO]) {

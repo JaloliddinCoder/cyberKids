@@ -17,8 +17,15 @@ describe('.github/workflows/remind.yml', () => {
 
     expect(workflow).toContain('curl -fsS -X POST ');
     expect(workflow).toContain(
-      '-H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" https://www.cyberkids.uz/api/cron/remind\n',
+      '-H "Authorization: Bearer $CRON_SECRET" https://www.cyberkids.uz/api/cron/remind\n',
     );
+  });
+
+  it('hands the secret to the shell as a variable, never as script text', () => {
+    const [before, script] = read('.github/workflows/remind.yml').split('run: |');
+
+    expect(before).toMatch(/env:\n\s+CRON_SECRET: \$\{\{ secrets\.CRON_SECRET \}\}\n/);
+    expect(script).not.toContain('${{');
   });
 
   it('logs only the status code: the run logs of a public repo are public', () => {
@@ -31,6 +38,12 @@ describe('.github/workflows/remind.yml', () => {
     expect(workflow).toContain('\npermissions: {}\n');
     expect(workflow).toContain('timeout-minutes: 2\n');
     expect(workflow).toContain('concurrency:\n  group: remind\n  cancel-in-progress: false\n');
+  });
+});
+
+describe('docs/lead-bot.md', () => {
+  it('fetches the branch before checking it out', () => {
+    expect(read('docs/lead-bot.md')).toContain('git fetch origin\ngit checkout feat/lead-bot\n');
   });
 });
 

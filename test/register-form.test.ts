@@ -16,14 +16,15 @@ const alertMock = vi.fn();
 let clock = 0;
 
 /** Loads the page the way a browser does: markup, lead-form.js, inline scripts, DOMContentLoaded. */
-function loadPage(): void {
+function loadPage({ helpers = true } = {}): void {
   const page = new DOMParser().parseFromString(html, 'text/html');
   const inline = Array.from(page.querySelectorAll('script:not([src])')).map((s) => s.textContent ?? '');
   const i18n = inline.find((code) => code.includes('const I18N'));
   const main = inline.find((code) => code.includes('REGISTER FORM'));
   document.body.innerHTML = page.body.innerHTML;
 
-  (0, eval)(read('js/lead-form.js'));
+  if (helpers) (0, eval)(read('js/lead-form.js'));
+  else delete (window as { CKLeadForm?: unknown }).CKLeadForm;
   const ready: Array<() => void> = [];
   const spy = vi.spyOn(document, 'addEventListener').mockImplementation((type, listener) => {
     if (type === 'DOMContentLoaded') ready.push(listener as () => void);
@@ -79,6 +80,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   fetchMock.mockReset();
   alertMock.mockReset();
   vi.restoreAllMocks();
@@ -183,6 +185,7 @@ describe('sending the form', () => {
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(url).toBe('/api/lead');
     expect(init.method).toBe('POST');
+    expect(init.signal?.aborted).toBe(false);
     expect(init.headers).toEqual({ 'Content-Type': 'application/json' });
     expect(JSON.parse(init.body as string)).toEqual({
       childName: 'Ali',
@@ -234,6 +237,50 @@ describe('sending the form', () => {
     expect(select('source').value).toBe('tanish');
     expect(button().disabled).toBe(false);
     expect(button().textContent).toBe('Yuborish');
+  });
+
+  /** Like the real fetch: without a reply it settles only if its signal aborts it. */
+  const silence = (_url: string, init: RequestInit) =>
+    new Promise<Response>((_resolve, reject) => {
+      init.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')));
+    });
+
+  it('gives up after 25 seconds without a reply and shows the phone number', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    fetchMock.mockImplementation(silence);
+    fill();
+    press();
+
+    await vi.advanceTimersByTimeAsync(24_999);
+    expect(button().disabled).toBe(true);
+    await vi.advanceTimersByTimeAsync(1);
+
+    expect(errorBox().textContent).toBe(UZ_ERROR);
+    expect(button().disabled).toBe(false);
+    expect(button().textContent).toBe('Yuborish');
+    expect(field('childName').value).toBe('Ali');
+    expect(field('phone').value).toBe('90 123 45 67');
+  });
+
+  it('stops the timeout once the reply is in', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    fetchMock.mockResolvedValue(answer(200, { ok: true, id: 7 }));
+    fill();
+    press();
+    await vi.advanceTimersByTimeAsync(25_000);
+
+    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(init.signal?.aborted).toBe(false);
+  });
+
+  it('still shows the phone number if lead-form.js did not load', async () => {
+    loadPage({ helpers: false });
+    fill();
+    press();
+
+    await vi.waitFor(() => expect(errorBox().textContent).toBe(UZ_ERROR));
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(button().disabled).toBe(false);
   });
 
   it('clears the old error when the parent tries again', async () => {

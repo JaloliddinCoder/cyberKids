@@ -223,7 +223,8 @@ function countReached(leads: Lead[], events: StageEvent[]): Stats['reached'] {
   const furthest = new Map<number, number>();
   const visit = (id: number, stage: Stage | null) => {
     if (stage === null) return;
-    furthest.set(id, Math.max(furthest.get(id) ?? STAGE_ORDER.rad, STAGE_ORDER[stage]));
+    // Every lead starts at `yangi`, so `rad`, which is outside the funnel, never lowers it.
+    furthest.set(id, Math.max(furthest.get(id) ?? STAGE_ORDER.yangi, STAGE_ORDER[stage]));
   };
   for (const event of events) {
     visit(event.leadId, event.from);

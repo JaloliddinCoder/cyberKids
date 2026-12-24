@@ -18,5 +18,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - run: |
-          curl -fsS -X POST -o /dev/null -w "%{http_code}\n" -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" https://www.cyberkids.uz/api/cron/remind
+      # Through env, so the secret is never part of the script the shell parses.
+      - env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          curl -fsS -X POST -o /dev/null -w "%{http_code}\n" -H "Authorization: Bearer $CRON_SECRET" https://www.cyberkids.uz/api/cron/remind

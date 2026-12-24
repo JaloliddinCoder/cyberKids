@@ -166,7 +166,7 @@ describe('parseYangi', () => {
 describe('renderHolat', () => {
   const now = at(TODAY, '12:00');
 
-  it('counts every stage and lists the 5 oldest uncalled leads, oldest first', () => {
+  it('counts the open stages and lists the 5 oldest uncalled leads, oldest first', () => {
     const uncalled = [6, 5, 4, 3, 2, 1].map((id) =>
       lead(id, { childName: `Bola${id}`, createdAt: at(TODAY, `0${id}:00`) }),
     );
@@ -180,8 +180,9 @@ describe('renderHolat', () => {
     expect(text).toContain("📞 Qo'ng'iroq qilindi: 2");
     expect(text).toContain('🗓 Sinov darsiga yozildi: 1');
     expect(text).toContain('✅ Keldi: 1');
-    expect(text).toContain("🎓 O'qishga yozildi: 1");
-    expect(text).toContain('✖️ Rad: 1');
+    // Enrolled and rejected leads are closed.
+    expect(text).not.toContain("O'qishga yozildi");
+    expect(text).not.toContain('Rad');
     expect(text.split('\n').filter((line) => line.startsWith('#'))).toEqual([
       '#1 Bola1 · 01:00',
       '#2 Bola2 · 02:00',
@@ -195,7 +196,7 @@ describe('renderHolat', () => {
     const lines = renderHolat([], now).split('\n');
 
     expect(lines).toContain('🆕 Yangi: 0');
-    expect(lines).toContain('✖️ Rad: 0');
+    expect(lines).toContain('✅ Keldi: 0');
     expect(lines.at(-1)).toBe('—');
   });
 
@@ -355,14 +356,18 @@ describe('handleUpdate: buttons', () => {
     },
   );
 
-  it('stops the spinner even when the store fails, and passes the error on', async () => {
-    const t = setup();
-    vi.spyOn(t.store, 'getLead').mockRejectedValue(new Error('down'));
+  it.each(['getLead', 'updateLead'] as const)(
+    'asks to tap again when %s fails, and passes the error on',
+    async (method) => {
+      const t = setup();
+      await t.store.appendLead(input(), at(TODAY), 'yangi');
+      vi.spyOn(t.store, method).mockRejectedValue(new Error('down'));
 
-    await expect(t.run(callback('st:1:sinov'))).rejects.toThrow('down');
+      await expect(t.run(callback('st:1:sinov'))).rejects.toThrow('down');
 
-    expect(t.answerCallbackQuery.mock.calls).toEqual([['cb1', undefined]]);
-  });
+      expect(t.answerCallbackQuery.mock.calls).toEqual([['cb1', '⚠️ Saqlanmadi, qayta bosing']]);
+    },
+  );
 
   it('ignores a tap from another chat', async () => {
     const t = setup();
