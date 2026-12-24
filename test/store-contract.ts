@@ -62,6 +62,15 @@ export function describeLeadStore(name: string, make: () => LeadStore): void {
       }
     });
 
+    it('treats an id far past the stored leads as not found', async () => {
+      const store = make();
+      await store.appendLead(input(), at('14:32:00'), 'yangi');
+      expect(await store.getLead(5000)).toBeNull();
+      await expect(store.updateLead(5000, { stage: 'keldi' })).rejects.toThrow(
+        'lead 5000 not found',
+      );
+    });
+
     it('updates only the patched fields of one lead', async () => {
       const store = make();
       const first = await store.appendLead(input(), at('14:32:00'), 'yangi');

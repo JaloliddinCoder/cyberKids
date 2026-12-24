@@ -148,6 +148,8 @@ export function createSheetsStore(cfg: SheetsConfig, fetchFn: typeof fetch = fet
     path: string,
     query: Record<string, string>,
     body?: object,
+    /** An HTTP status to answer as an empty reply instead of throwing. */
+    emptyOn?: number,
   ): Promise<T> => {
     const fail = (reason: string) => new Error(`sheets ${method} failed: ${reason}`);
 
@@ -178,6 +180,7 @@ export function createSheetsStore(cfg: SheetsConfig, fetchFn: typeof fetch = fet
       await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
       response = await send();
     }
+    if (response.status === emptyOn) return {} as T;
     if (!response.ok) throw fail(`HTTP ${response.status}`);
 
     try {
@@ -189,10 +192,9 @@ export function createSheetsStore(cfg: SheetsConfig, fetchFn: typeof fetch = fet
 
   const values = (range: string) => `values/${encodeURIComponent(range)}`;
 
-  const read = async (range: string): Promise<unknown[][]> => {
-    const reply = await request<Values>('GET', values(range), {
-      valueRenderOption: 'UNFORMATTED_VALUE',
-    });
+  const read = async (range: string, emptyOn?: number): Promise<unknown[][]> => {
+    const query = { valueRenderOption: 'UNFORMATTED_VALUE' };
+    const reply = await request<Values>('GET', values(range), query, undefined, emptyOn);
     return reply.values ?? [];
   };
 
@@ -202,7 +204,8 @@ export function createSheetsStore(cfg: SheetsConfig, fetchFn: typeof fetch = fet
   // Sorting or deleting rows by hand moves leads, so the id cell is the authority:
   // row id + 1 is only where to look first.
   const rowOf = async (id: number): Promise<number | null> => {
-    const [cells] = await read(`Arizalar!A${id + 1}`);
+    // A row past the end of the grid is answered with 400, not with an empty range.
+    const [cells] = await read(`Arizalar!A${id + 1}`, 400);
     if (cells?.[0] === id) return id + 1;
     const index = (await read('Arizalar!A2:A')).findIndex(([cell]) => cell === id);
     return index < 0 ? null : index + 2;

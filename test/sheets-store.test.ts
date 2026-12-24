@@ -96,7 +96,7 @@ const failure = async (call: Promise<unknown>): Promise<Error> => {
 const idCell = (id: Cell = 27) => json({ values: [[id]] });
 
 /** Just enough of the Sheets values API to run the shared store behaviour. */
-function fakeSheets(leadRows: Cell[][] = []): typeof fetch {
+function fakeSheets(leadRows: Cell[][] = [], gridRows = 1000): typeof fetch {
   const tabs: Record<string, Cell[][]> = {
     Arizalar: [['id'], ...leadRows],
     Tarix: [['lead_id']],
@@ -151,6 +151,10 @@ function fakeSheets(leadRows: Cell[][] = []): typeof fetch {
     }
     // A cell (`A28`), a row (`A28:S28`) or an open block (`A2:A`, `A2:S`).
     const [, tab, left, from, right, to] = /^(\w+)!([A-S])(\d+)(?::([A-S])(\d*))?$/.exec(range)!;
+    // Like the API, a range starting past the grid is an error, not an empty result.
+    if (Number(from) > Math.max(gridRows, tabs[tab!]!.length)) {
+      return json({ error: { message: 'Range exceeds grid limits.' } }, 400);
+    }
     const end = right === undefined ? Number(from) : to ? Number(to) : undefined;
     const values = trim(
       tabs[tab!]!.slice(Number(from) - 1, end).map((cells) =>
@@ -390,6 +394,24 @@ describe('createSheetsStore when rows drifted', () => {
     ]);
   });
 
+  it('finds the lead when its usual row was trimmed off the grid', async () => {
+    // Header plus 27 leads and no empty tail: lead #28 sits in the last row, 28.
+    const fetchFn = vi.fn<typeof fetch>(fakeSheets(drifted(), 28));
+    const store = createSheetsStore(cfg, fetchFn);
+
+    await store.updateLead(28, { stage: 'sinov' });
+
+    expect(paths(fetchFn)).toEqual([
+      'values/Arizalar!A29',
+      'values/Arizalar!A2:A',
+      'values:batchUpdate',
+    ]);
+    expect(calls(fetchFn).at(-1)!.body).toMatchObject({
+      data: [{ range: 'Arizalar!N28', values: [['sinov']] }],
+    });
+    expect(await store.getLead(28)).toMatchObject({ id: 28, stage: 'sinov' });
+  });
+
   it('returns null and writes nothing for an id that is in no row', async () => {
     const { fetchFn, store } = setup();
 
@@ -483,6 +505,24 @@ describe('createSheetsStore failures', () => {
     const error = await failure(createSheetsStore(cfg, fetchFn).listLeads());
 
     expect(error.message).toBe('sheets GET failed: HTTP 429');
+    expect(fetchFn).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([401, 403, 404, 500])('still throws when the row probe gets HTTP %i', async (status) => {
+    const fetchFn = replies(json({}, status), json({}, status));
+    const error = await failure(createSheetsStore(cfg, fetchFn).getLead(27));
+
+    expect(error.message).toBe(`sheets GET failed: HTTP ${status}`);
+  });
+
+  it.each([
+    ['the column scan', [json({}, 400), json({}, 400)]],
+    ['the lead row', [idCell(), json({}, 400)]],
+  ])('still throws on HTTP 400 from %s', async (_name, responses) => {
+    const fetchFn = replies(...responses);
+    const error = await failure(createSheetsStore(cfg, fetchFn).getLead(27));
+
+    expect(error.message).toBe('sheets GET failed: HTTP 400');
     expect(fetchFn).toHaveBeenCalledTimes(2);
   });
 
