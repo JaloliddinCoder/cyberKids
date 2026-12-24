@@ -1,0 +1,7 @@
+test/
+scripts/
+docs/
+vitest.config.ts
+tsconfig.json
+.superpowers/
+*.md

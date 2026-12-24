@@ -1,0 +1,22 @@
+name: remind
+
+# Re-sends lost lead cards and reminds the group about uncalled leads (api/cron/remind.ts).
+# GitHub may start a scheduled run late; the endpoint is safe to call late or twice.
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: remind
+  cancel-in-progress: false
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: |
+          curl -fsS -X POST -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" https://www.cyberkids.uz/api/cron/remind
