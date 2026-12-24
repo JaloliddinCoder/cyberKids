@@ -96,7 +96,7 @@ describe('buildPayload', () => {
         <input name="phone">
         <select name="course"><option value=""></option><option value="web">web</option></select>
         <select name="source"><option value=""></option><option value="tanish">t</option></select>
-        <input name="website">
+        <input name="ck_hp_x">
       </form>`;
     const form = document.querySelector('form') as HTMLFormElement;
     const set = (name: string, value: string) => {
@@ -106,7 +106,7 @@ describe('buildPayload', () => {
     set('phone', '90 123 45 67');
     set('course', 'web');
     set('source', 'tanish');
-    set('website', website);
+    set('ck_hp_x', website);
     return form;
   }
 

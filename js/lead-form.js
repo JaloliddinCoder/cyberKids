@@ -51,7 +51,8 @@
       phone: value("phone"),
       course: value("course"),
       source: value("source"),
-      website: value("website"),
+      /* The honeypot. Its input has a meaningless name, so that autofill leaves it empty. */
+      website: value("ck_hp_x"),
       elapsedMs: ctx.now - ctx.startedAt,
       utm: ctx.utm,
       referrer: ctx.referrer,

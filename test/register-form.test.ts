@@ -105,7 +105,9 @@ describe('register form markup', () => {
   });
 
   it('hides the honeypot off screen without hiding the input itself', () => {
-    const trap = field('website');
+    const trap = field('ck_hp_x');
+    // A name browsers and password managers would fill in loses a real parent's lead.
+    expect(document.querySelector('#registerForm [name="website"]')).toBeNull();
     expect(trap.type).toBe('text');
     expect(trap.getAttribute('tabindex')).toBe('-1');
     expect(trap.getAttribute('autocomplete')).toBe('off');
