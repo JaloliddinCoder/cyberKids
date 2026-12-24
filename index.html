@@ -713,16 +713,13 @@ section.tight { padding: 70px 0; }
 .about-media iframe, .about-media video {
   width: 100%; height: 100%; border: 0; display: block; object-fit: cover;
 }
-.about-media .media-fallback {
-  position: absolute; inset: 0;
-  display: none; place-items: center;
-  background:
-    radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--green) 18%, transparent), transparent 62%),
-    var(--surface-2);
+.about-media--ig {
+  aspect-ratio: auto;
+  width: min(100%, 420px);
+  justify-self: center;
+  background: #fff;
 }
-.about-media .media-fallback svg { width: 46%; height: auto; }
-.about-media.no-video video { display: none; }
-.about-media.no-video .media-fallback { display: grid; }
+.about-media--ig iframe { height: 760px; background: #fff; }
 .about-media .play-badge {
   position: absolute; inset: 0;
   display: grid; place-items: center;
@@ -1307,21 +1304,8 @@ footer {
   </div>
 
   <div class="container about-grid">
-    <div class="about-media" data-reveal="left">
-      <video controls preload="metadata" playsinline>
-        <source src="./video/all.mp4" type="video/mp4" onerror="this.closest('.about-media').classList.add('no-video')">
-      </video>
-      <div class="media-fallback" aria-hidden="true">
-        <svg viewBox="0 0 100 100" fill="none">
-          <polygon points="50,4 90,27 90,73 50,96 10,73 10,27" stroke="var(--green)" stroke-width="3"/>
-          <rect x="30" y="34" width="40" height="26" rx="10" fill="var(--green)" fill-opacity=".15" stroke="var(--green)" stroke-width="3"/>
-          <circle cx="40" cy="47" r="4" fill="var(--green)"/>
-          <circle cx="60" cy="47" r="4" fill="var(--green)"/>
-          <line x1="50" y1="34" x2="50" y2="24" stroke="var(--green)" stroke-width="3"/>
-          <circle cx="50" cy="20" r="4" stroke="var(--green)" stroke-width="3"/>
-        </svg>
-      </div>
-      <!-- <iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ" title="CyberKids IT School" allowfullscreen loading="lazy"></iframe> -->
+    <div class="about-media about-media--ig" data-reveal="left">
+      <iframe src="https://www.instagram.com/p/DhC_5Jvge2R/embed/" title="CyberKids Instagram video" loading="lazy" scrolling="no" allowtransparency="true" allow="encrypted-media; picture-in-picture; fullscreen"></iframe>
     </div>
     <div data-reveal="right">
       <h2 class="section-head-title" style="font-family:var(--font-display);font-size:clamp(1.8rem,3.6vw,2.6rem);font-weight:700;letter-spacing:-.02em;line-height:1.15;" data-i18n="about.title">9 yoshdan IT olamiga birinchi qadam</h2>
@@ -2760,6 +2744,18 @@ document.addEventListener("DOMContentLoaded", () => {
       header.classList.toggle("scrolled", window.scrollY > 30);
     }, { passive: true });
   }
+
+  /* ---------- INSTAGRAM EMBED HEIGHT ---------- */
+  window.addEventListener("message", (e) => {
+    if (e.origin !== "https://www.instagram.com") return;
+    let data = e.data;
+    try { if (typeof data === "string") data = JSON.parse(data); } catch (_) { return; }
+    const h = data && data.type === "MEASURE" && data.details && Number(data.details.height);
+    if (!h || h < 200 || h > 3000) return;
+    document.querySelectorAll(".about-media--ig iframe").forEach(f => {
+      if (f.contentWindow === e.source) f.style.height = h + "px";
+    });
+  });
 
   /* ---------- MOBILE NAV ---------- */
   const burger = document.querySelector(".burger");
