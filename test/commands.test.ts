@@ -249,6 +249,46 @@ describe('renderBugun', () => {
   });
 });
 
+describe('/bugun and /holat on a busy day', () => {
+  const now = at(TODAY, '23:30');
+  const many = (count: number) => Array.from({ length: count }, (_, i) => i + 1);
+  const leads = (count: number) => many(count).map((id) => lead(id, { childName: 'a'.repeat(60) }));
+
+  it('leaves creation events out of the stage changes', () => {
+    const created = event(1, { from: null, to: 'yangi', by: 'sayt' });
+
+    const text = renderBugun([lead(1)], [created, event(1)], now);
+
+    expect(text).toContain("#1 → 📞 Qo'ng'iroq qilindi (@admin)");
+    expect(text).not.toContain('(sayt)');
+    expect(renderBugun([], [created], now).split('\n').at(-1)).toBe('—');
+  });
+
+  it('cuts each section of /bugun at 30 lines and counts the rest', () => {
+    const text = renderBugun(leads(40), many(40).map((id) => event(id)), now);
+    const lines = text.split('\n');
+
+    expect(text.length).toBeLessThan(4096);
+    expect(lines.filter((line) => line.startsWith('#') && line.includes(' · '))).toHaveLength(30);
+    expect(lines.filter((line) => line.startsWith('#') && line.includes(' → '))).toHaveLength(30);
+    expect(lines.filter((line) => line === '… va yana 10 ta')).toHaveLength(2);
+    expect(lines.at(-1)).toBe('… va yana 10 ta');
+  });
+
+  it('adds no tail line for exactly 30', () => {
+    const text = renderBugun(leads(30), many(30).map((id) => event(id)), now);
+
+    expect(text).not.toContain('va yana');
+  });
+
+  it('keeps /holat to the 5 oldest of 40 uncalled leads', () => {
+    const text = renderHolat(leads(40), now);
+
+    expect(text.length).toBeLessThan(4096);
+    expect(text.split('\n').filter((line) => line.startsWith('#'))).toHaveLength(5);
+  });
+});
+
 describe('YORDAM_TEXT', () => {
   it('lists the four commands', () => {
     for (const command of ['/yangi', '/holat', '/bugun', '/yordam']) {
@@ -368,6 +408,17 @@ describe('handleUpdate: /yangi', () => {
 
     expect(await t.store.getLead(1)).toMatchObject({ stage: 'yangi', sourceAnswer: 'telegram' });
     expect(await t.store.listEvents()).toMatchObject([{ to: 'yangi', by: '@admin_d' }]);
+  });
+
+  it('tells the group when the lead cannot be saved, and passes the error on', async () => {
+    const t = setup();
+    vi.spyOn(t.store, 'appendLead').mockRejectedValue(new Error('down'));
+
+    await expect(t.run(message('/yangi Ali 901234567'))).rejects.toThrow('down');
+
+    expect(t.sendMessage.mock.calls).toEqual([
+      [CHAT, "⚠️ Saqlab bo'lmadi. Birozdan keyin qayta urinib ko'ring."],
+    ]);
   });
 
   it('replies with the format, HTML-escaped, on bad input', async () => {

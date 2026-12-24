@@ -111,6 +111,16 @@ describe('POST /api/telegram', () => {
     expect(await call(request(update, SECRET))).toEqual({ status: 200, ended: true });
     expect(log.mock.calls).toEqual([['telegram update failed']]);
   });
+
+  it('answers 200 and logs nothing personal when /yangi cannot be saved', async () => {
+    vi.spyOn(store, 'appendLead').mockRejectedValue(new Error('down for Jasurbek +998901234567'));
+    const text = '/yangi Jasurbek 901234567';
+    const update = { update_id: 3, message: { chat: { id: CHAT }, text } };
+
+    expect(await call(request(update, SECRET))).toEqual({ status: 200, ended: true });
+    expect(sendMessage).toHaveBeenCalledTimes(1);
+    expect(log.mock.calls).toEqual([['telegram update failed']]);
+  });
 });
 
 describe('buildDeps', () => {

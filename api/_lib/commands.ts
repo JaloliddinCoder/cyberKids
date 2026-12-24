@@ -4,12 +4,15 @@ import { normalizePhone } from './phone.js';
 import { escapeHtml, parseCallback } from './render.js';
 import { SOURCES, STAGES, STAGE_BUTTON } from './stages.js';
 import type { Lead, StageEvent } from './types.js';
+import type { LeadInput } from './validate.js';
 
 type Yangi = { childName: string; phone: string; source: string | null; callback: boolean };
 
 const MAX_NAME = 60;
 const UNCALLED_SHOWN = 5;
+const SECTION_LINES = 30;
 const EMPTY = '—';
+const SAVE_FAILED = "⚠️ Saqlab bo'lmadi. Birozdan keyin qayta urinib ko'ring.";
 
 const FORMAT_ERROR =
   'Format: /yangi <ism> <telefon> [manba] [qayta]\nMasalan: /yangi Ali +998 90 123 45 67 instagram';
@@ -61,7 +64,12 @@ export function parseYangi(args: string): Yangi | { error: string } {
 const leadLine = (lead: Lead): string =>
   `#${lead.id} ${escapeHtml(lead.childName)} · ${tashkentTime(lead.createdAt)}`;
 
-const orEmpty = (lines: string[]): string[] => (lines.length ? lines : [EMPTY]);
+/** The lines of one list, cut so that a busy day still fits in a Telegram message. */
+const section = (lines: string[]): string[] => {
+  if (lines.length === 0) return [EMPTY];
+  const hidden = lines.length - SECTION_LINES;
+  return hidden > 0 ? [...lines.slice(0, SECTION_LINES), `… va yana ${hidden} ta`] : lines;
+};
 
 /** How many leads are at each stage, and who has waited longest for a call. */
 export function renderHolat(leads: Lead[], _now: Date): string {
@@ -77,24 +85,25 @@ export function renderHolat(leads: Lead[], _now: Date): string {
     ),
     '',
     "Qo'ng'iroq kutayotganlar (eng eskisi birinchi):",
-    ...orEmpty(uncalled.map(leadLine)),
+    ...section(uncalled.map(leadLine)),
   ].join('\n');
 }
 
-/** Today's new leads and stage events; "today" is the Tashkent calendar day. */
+/** Today's new leads and stage changes; "today" is the Tashkent calendar day. */
 export function renderBugun(leads: Lead[], events: StageEvent[], now: Date): string {
   const today = tashkentDay(now);
   const added = leads.filter((lead) => tashkentDay(lead.createdAt) === today);
-  const changes = events.filter((event) => tashkentDay(event.at) === today);
+  // An event with no `from` is a lead being created: it is already listed as new.
+  const changes = events.filter((event) => event.from !== null && tashkentDay(event.at) === today);
 
   return [
     '📅 Bugun',
     '',
     'Yangi arizalar:',
-    ...orEmpty(added.map(leadLine)),
+    ...section(added.map(leadLine)),
     '',
     "Holat o'zgarishlari:",
-    ...orEmpty(
+    ...section(
       changes.map(
         ({ leadId, to, by }) => `#${leadId} → ${STAGE_BUTTON[to]} (${escapeHtml(by)})`,
       ),
@@ -157,25 +166,29 @@ async function onMessage(
   if (command === '/yangi') {
     const parsed = parseYangi(match[2]!);
     if ('error' in parsed) return send(escapeHtml(parsed.error));
-    // createLead sends the card itself: that is the reply.
-    await createLead(
-      deps,
-      {
-        childName: parsed.childName,
-        phone: parsed.phone,
-        course: null,
-        sourceAnswer: parsed.source,
-        utmSource: '',
-        utmMedium: '',
-        utmCampaign: '',
-        utmContent: '',
-        referrer: '',
-        lang: 'uz',
-        channel: 'phone',
-      },
-      // A phone lead has already been spoken to, unless they are to be called back.
-      { stage: parsed.callback ? 'yangi' : 'qongiroq', by: userName(from) },
-    );
+    const input: LeadInput = {
+      childName: parsed.childName,
+      phone: parsed.phone,
+      course: null,
+      sourceAnswer: parsed.source,
+      utmSource: '',
+      utmMedium: '',
+      utmCampaign: '',
+      utmContent: '',
+      referrer: '',
+      lang: 'uz',
+      channel: 'phone',
+    };
+    // A phone lead has already been spoken to, unless they are to be called back.
+    const opts = { stage: parsed.callback ? 'yangi' : 'qongiroq', by: userName(from) } as const;
+    try {
+      // createLead sends the card itself: that is the reply.
+      await createLead(deps, input, opts);
+    } catch (error) {
+      // It rejects only if nothing was saved, so the admin has to send the command again.
+      await send(SAVE_FAILED);
+      throw error;
+    }
   } else if (command === '/holat') {
     await send(renderHolat(await deps.store.listLeads(), deps.now()));
   } else if (command === '/bugun') {
