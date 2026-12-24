@@ -4,7 +4,12 @@ export interface TelegramApi {
   sendMessage(
     chatId: number,
     text: string,
-    opts?: { reply_markup?: InlineKeyboard; reply_to_message_id?: number },
+    opts?: {
+      reply_markup?: InlineKeyboard;
+      reply_to_message_id?: number;
+      /** Deliver a reply even if the message it answers has been deleted. */
+      allow_sending_without_reply?: boolean;
+    },
   ): Promise<{ message_id: number }>;
   editMessageText(
     chatId: number,
