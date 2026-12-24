@@ -92,10 +92,13 @@ const failure = async (call: Promise<unknown>): Promise<Error> => {
   throw new Error('expected a rejection');
 };
 
+/** The reply to the single-cell read that locates a lead's row. */
+const idCell = (id: Cell = 27) => json({ values: [[id]] });
+
 /** Just enough of the Sheets values API to run the shared store behaviour. */
-function fakeSheets(): typeof fetch {
+function fakeSheets(leadRows: Cell[][] = []): typeof fetch {
   const tabs: Record<string, Cell[][]> = {
-    Arizalar: [['id']],
+    Arizalar: [['id'], ...leadRows],
     Tarix: [['lead_id']],
   };
   const column = (letter: string) => letter.charCodeAt(0) - 'A'.charCodeAt(0);
@@ -146,8 +149,14 @@ function fakeSheets(): typeof fetch {
       write(range, body.values);
       return json({});
     }
-    const [, tab, from, to] = /^(\w+)!A(\d+):[A-S](\d*)$/.exec(range)!;
-    const values = trim(tabs[tab!]!.slice(Number(from) - 1, to ? Number(to) : undefined));
+    // A cell (`A28`), a row (`A28:S28`) or an open block (`A2:A`, `A2:S`).
+    const [, tab, left, from, right, to] = /^(\w+)!([A-S])(\d+)(?::([A-S])(\d*))?$/.exec(range)!;
+    const end = right === undefined ? Number(from) : to ? Number(to) : undefined;
+    const values = trim(
+      tabs[tab!]!.slice(Number(from) - 1, end).map((cells) =>
+        cells.slice(column(left!), column(right ?? left!) + 1),
+      ),
+    );
     return json(values.length ? { range, values } : { range });
   };
 }
@@ -237,15 +246,16 @@ describe('createSheetsStore appendLead', () => {
 });
 
 describe('createSheetsStore reads', () => {
-  it('reads one row for getLead, unformatted', async () => {
-    const fetchFn = replies(json({ values: [row()] }));
+  it('checks the id cell of row id + 1, then reads that row, unformatted', async () => {
+    const fetchFn = replies(idCell(), json({ values: [row()] }));
     const lead = await createSheetsStore(cfg, fetchFn).getLead(27);
 
-    expect(calls(fetchFn)[0]).toMatchObject({
-      method: 'GET',
-      path: 'values/Arizalar!A28:S28',
-      query: { valueRenderOption: 'UNFORMATTED_VALUE' },
-    });
+    const query = { valueRenderOption: 'UNFORMATTED_VALUE' };
+    expect(calls(fetchFn)).toMatchObject([
+      { method: 'GET', path: 'values/Arizalar!A28', query },
+      { method: 'GET', path: 'values/Arizalar!A28:S28', query },
+    ]);
+    expect(fetchFn).toHaveBeenCalledTimes(2);
     expect(lead).toMatchObject({ id: 27, createdAt: at('14:32:00'), childName: 'Ali' });
   });
 
@@ -258,8 +268,8 @@ describe('createSheetsStore reads', () => {
     expect(fetchFn).not.toHaveBeenCalled();
   });
 
-  it('does not return another lead when rows were moved by hand', async () => {
-    const fetchFn = replies(json({ values: [row({ 0: 3 })] }));
+  it('does not return another lead if the row changes between the two reads', async () => {
+    const fetchFn = replies(idCell(), json({ values: [row({ 0: 3 })] }));
     expect(await createSheetsStore(cfg, fetchFn).getLead(27)).toBeNull();
   });
 
@@ -291,7 +301,9 @@ describe('createSheetsStore reads', () => {
 
   it('maps unusable optional cells to null and accepts a row cut short', async () => {
     const fetchFn = replies(
+      idCell(),
       json({ values: [row({ 4: '', 5: '', 14: 'soon', 16: 'x', 17: '2026-13-45' })] }),
+      idCell(),
       json({ values: [row().slice(0, 14)] }),
     );
     const store = createSheetsStore(cfg, fetchFn);
@@ -329,21 +341,82 @@ describe('createSheetsStore reads', () => {
   });
 });
 
+describe('createSheetsStore when rows drifted', () => {
+  // Lead #10 was deleted by hand: every later lead now sits one row higher, #27 in row 27.
+  const drifted = () =>
+    Array.from({ length: 28 }, (_, i) => i + 1)
+      .filter((id) => id !== 10)
+      .map((id) => row({ 0: id, 2: `child ${id}` }));
+
+  const setup = () => {
+    const fetchFn = vi.fn<typeof fetch>(fakeSheets(drifted()));
+    return { fetchFn, store: createSheetsStore(cfg, fetchFn) };
+  };
+  const paths = (fetchFn: ReturnType<typeof replies>) => calls(fetchFn).map((call) => call.path);
+
+  it('finds the lead by the id column', async () => {
+    const { fetchFn, store } = setup();
+
+    expect(await store.getLead(27)).toMatchObject({ id: 27, childName: 'child 27' });
+    expect(paths(fetchFn)).toEqual([
+      'values/Arizalar!A28',
+      'values/Arizalar!A2:A',
+      'values/Arizalar!A27:S27',
+    ]);
+  });
+
+  it('writes to the row that holds the id', async () => {
+    const { fetchFn, store } = setup();
+
+    await store.updateLead(27, { stage: 'sinov' });
+
+    expect(calls(fetchFn).at(-1)!.body).toEqual({
+      valueInputOption: 'RAW',
+      data: [{ range: 'Arizalar!N27', values: [['sinov']] }],
+    });
+    expect(await store.getLead(27)).toMatchObject({ stage: 'sinov' });
+    expect(await store.getLead(28)).toMatchObject({ stage: 'yangi' });
+  });
+
+  it('finds a lead past a blank row', async () => {
+    const rows = [row({ 0: 2 }), [], row({ 0: 1 })];
+    const store = createSheetsStore(cfg, fakeSheets(rows));
+
+    await store.updateLead(1, { stage: 'keldi' });
+
+    expect((await store.listLeads()).map((lead) => [lead.id, lead.stage])).toEqual([
+      [2, 'yangi'],
+      [1, 'keldi'],
+    ]);
+  });
+
+  it('returns null and writes nothing for an id that is in no row', async () => {
+    const { fetchFn, store } = setup();
+
+    expect(await store.getLead(10)).toBeNull();
+    await expect(store.updateLead(10, { stage: 'sinov' })).rejects.toThrow('lead 10 not found');
+    expect(calls(fetchFn).every((call) => call.method === 'GET')).toBe(true);
+  });
+});
+
 describe('createSheetsStore writes', () => {
-  it('writes only the stage cell for a stage change', async () => {
-    const fetchFn = replies(json({}));
+  it('reads one id cell, then writes only the stage cell', async () => {
+    const fetchFn = replies(idCell(), json({}));
     await createSheetsStore(cfg, fetchFn).updateLead(27, { stage: 'sinov' });
 
-    expect(fetchFn).toHaveBeenCalledOnce();
-    expect(calls(fetchFn)[0]).toMatchObject({ method: 'POST', path: 'values:batchUpdate' });
-    expect(calls(fetchFn)[0]!.body).toEqual({
+    expect(fetchFn).toHaveBeenCalledTimes(2);
+    expect(calls(fetchFn)).toMatchObject([
+      { method: 'GET', path: 'values/Arizalar!A28' },
+      { method: 'POST', path: 'values:batchUpdate' },
+    ]);
+    expect(calls(fetchFn)[1]!.body).toEqual({
       valueInputOption: 'RAW',
       data: [{ range: 'Arizalar!N28', values: [['sinov']] }],
     });
   });
 
   it('writes each patched field to its own column in one request', async () => {
-    const fetchFn = replies(json({}));
+    const fetchFn = replies(idCell(1), json({}));
     await createSheetsStore(cfg, fetchFn).updateLead(1, {
       stage: 'keldi',
       stageChangedAt: at('15:10:00'),
@@ -353,8 +426,8 @@ describe('createSheetsStore writes', () => {
       note: 'n',
     });
 
-    expect(fetchFn).toHaveBeenCalledOnce();
-    expect(calls(fetchFn)[0]!.body).toEqual({
+    expect(fetchFn).toHaveBeenCalledTimes(2);
+    expect(calls(fetchFn)[1]!.body).toEqual({
       valueInputOption: 'RAW',
       data: [
         { range: 'Arizalar!N2', values: [['keldi']] },
@@ -367,10 +440,11 @@ describe('createSheetsStore writes', () => {
     });
   });
 
-  it('asks nothing for an empty patch', async () => {
-    const fetchFn = replies();
+  it('writes nothing for an empty patch', async () => {
+    const fetchFn = replies(idCell(1));
     await createSheetsStore(cfg, fetchFn).updateLead(1, {});
-    expect(fetchFn).not.toHaveBeenCalled();
+    expect(fetchFn).toHaveBeenCalledOnce();
+    expect(calls(fetchFn)[0]!.method).toBe('GET');
   });
 
   it('appends an event to the history tab with RAW', async () => {
@@ -396,12 +470,12 @@ describe('createSheetsStore failures', () => {
   it.each([429, 500, 503])('retries HTTP %i once, within 500 ms', async (status) => {
     vi.useFakeTimers();
     const fetchFn = replies(json({}, status), json({ values: [row()] }));
-    const lead = createSheetsStore(cfg, fetchFn).getLead(27);
+    const leads = createSheetsStore(cfg, fetchFn).listLeads();
 
     await vi.advanceTimersByTimeAsync(500);
 
     expect(fetchFn).toHaveBeenCalledTimes(2);
-    expect((await lead)?.id).toBe(27);
+    expect(await leads).toHaveLength(1);
   });
 
   it('gives up after one retry', async () => {

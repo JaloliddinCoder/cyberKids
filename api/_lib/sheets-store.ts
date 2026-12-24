@@ -1,6 +1,12 @@
 import { JWT } from 'google-auth-library';
 import { isStage } from './stages.js';
-import { isLeadId, patchEntries, type LeadPatch, type LeadStore } from './store.js';
+import {
+  isLeadId,
+  leadNotFound,
+  patchEntries,
+  type LeadPatch,
+  type LeadStore,
+} from './store.js';
 import type { Lead, StageEvent } from './types.js';
 
 export interface SheetsConfig {
@@ -20,7 +26,7 @@ const TASHKENT_OFFSET_MS = 5 * 60 * 60 * 1000;
 // G utm_source, H utm_medium, I utm_campaign, J utm_content, K referrer, L lang, M channel,
 // N stage, O stage_changed_at, P stage_changed_by, Q telegram_message_id, R reminded_at, S note.
 // `Tarix` columns: A lead_id, B at, C from_stage, D to_stage, E by.
-// The headers are written by scripts/setup-sheet.mjs; lead #n lives in row n + 1.
+// The headers are written by scripts/setup-sheet.mjs; lead #n is appended to row n + 1.
 const PATCH_COLUMN: Record<keyof LeadPatch, string> = {
   stage: 'N',
   stageChangedAt: 'O',
@@ -193,6 +199,15 @@ export function createSheetsStore(cfg: SheetsConfig, fetchFn: typeof fetch = fet
   const append = <T>(range: string, cells: Cell[]): Promise<T> =>
     request<T>('POST', `${values(range)}:append`, APPEND, { values: [cells] });
 
+  // Sorting or deleting rows by hand moves leads, so the id cell is the authority:
+  // row id + 1 is only where to look first.
+  const rowOf = async (id: number): Promise<number | null> => {
+    const [cells] = await read(`Arizalar!A${id + 1}`);
+    if (cells?.[0] === id) return id + 1;
+    const index = (await read('Arizalar!A2:A')).findIndex(([cell]) => cell === id);
+    return index < 0 ? null : index + 2;
+  };
+
   return {
     // Two calls: the sheet picks the row atomically and the id follows from it,
     // so two forms sent at once can never get the same id.
@@ -241,17 +256,21 @@ export function createSheetsStore(cfg: SheetsConfig, fetchFn: typeof fetch = fet
 
     async getLead(id) {
       if (!isLeadId(id)) return null;
-      const [cells] = await read(`Arizalar!A${id + 1}:S${id + 1}`);
+      const row = await rowOf(id);
+      if (row === null) return null;
+      const [cells] = await read(`Arizalar!A${row}:S${row}`);
       const lead = cells ? toLead(cells) : null;
-      // Sorting or deleting rows by hand moves leads; never answer with someone else's.
+      // The rows may have moved since the lookup; never answer with someone else's.
       return lead?.id === id ? lead : null;
     },
 
     async updateLead(id, patch) {
       // Id 0 would address the header row.
       if (!isLeadId(id)) throw new Error('invalid lead id');
+      const row = await rowOf(id);
+      if (row === null) throw leadNotFound(id);
       const data = patchEntries(patch).map(([key, value]) => ({
-        range: `Arizalar!${PATCH_COLUMN[key]}${id + 1}`,
+        range: `Arizalar!${PATCH_COLUMN[key]}${row}`,
         values: [[encode(value)]],
       }));
       if (data.length) await request('POST', 'values:batchUpdate', {}, { ...RAW, data });

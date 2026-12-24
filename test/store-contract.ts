@@ -105,11 +105,12 @@ export function describeLeadStore(name: string, make: () => LeadStore): void {
       }
     });
 
-    it('creates no lead when updating an unknown id', async () => {
+    it('rejects an update for a lead that does not exist, creating nothing', async () => {
       const store = make();
-      await store.updateLead(7, { stage: 'keldi' });
+      await store.appendLead(input(), at('14:32:00'), 'yangi');
+      await expect(store.updateLead(7, { stage: 'keldi' })).rejects.toThrow('lead 7 not found');
       expect(await store.getLead(7)).toBeNull();
-      expect(await store.listLeads()).toEqual([]);
+      expect(await store.listLeads()).toHaveLength(1);
     });
 
     it('keeps events in the order they were added', async () => {

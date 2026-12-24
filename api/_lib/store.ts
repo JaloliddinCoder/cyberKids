@@ -13,7 +13,10 @@ export type LeadPatch = Partial<
 export interface LeadStore {
   appendLead(input: LeadInput, createdAt: Date, stage: Stage): Promise<Lead>;
   getLead(id: number): Promise<Lead | null>;
-  /** Keys left out or `undefined` stay as they are; `null` clears the field. */
+  /**
+   * Keys left out or `undefined` stay as they are; `null` clears the field.
+   * Rejects with `lead <id> not found` if there is no such lead.
+   */
   updateLead(id: number, patch: LeadPatch): Promise<void>;
   appendEvent(event: StageEvent): Promise<void>;
   listLeads(): Promise<Lead[]>;
@@ -21,6 +24,8 @@ export interface LeadStore {
 }
 
 export const isLeadId = (id: number): boolean => Number.isSafeInteger(id) && id > 0;
+
+export const leadNotFound = (id: number): Error => new Error(`lead ${id} not found`);
 
 // A Record, so that adding a key to LeadPatch without listing it here does not compile.
 const PATCHABLE: Record<keyof LeadPatch, true> = {
@@ -68,7 +73,8 @@ export class MemoryStore implements LeadStore {
   async updateLead(id: number, patch: LeadPatch): Promise<void> {
     if (!isLeadId(id)) throw new Error('invalid lead id');
     const lead = this.#leads.find((item) => item.id === id);
-    if (lead) Object.assign(lead, structuredClone(Object.fromEntries(patchEntries(patch))));
+    if (!lead) throw leadNotFound(id);
+    Object.assign(lead, structuredClone(Object.fromEntries(patchEntries(patch))));
   }
 
   async appendEvent(event: StageEvent): Promise<void> {
