@@ -5,6 +5,24 @@ import { createLead, type Deps } from './_lib/leads.js';
 import { rateLimit, releaseHit } from './_lib/ratelimit.js';
 import { parseLeadInput } from './_lib/validate.js';
 
+// The honeypot and fill time come from the client, so a script can pass them and have its posts
+// stored: this cap counts every post and is what stops it from flooding the sheet and the group.
+const ALL_POSTS_PER_HOUR = 30;
+
+/**
+ * Counts a post against both limits of an address. Returns how to take it back from the limit
+ * on unstored posts, or `null` if either refuses it; a refused post is recorded by neither.
+ */
+function admit(address: string, at: number): (() => void) | null {
+  const unstored = `unstored:${address}`;
+  if (!rateLimit(unstored, at)) return null;
+  if (!rateLimit(`all:${address}`, at, ALL_POSTS_PER_HOUR)) {
+    releaseHit(unstored, at);
+    return null;
+  }
+  return () => releaseHit(unstored, at);
+}
+
 /** The caller's address. Vercel overwrites `x-forwarded-for`, so a client cannot forge it there. */
 function clientAddress(req: VercelRequest): string {
   const header = req.headers['x-forwarded-for'];
@@ -28,11 +46,10 @@ export function makeHandler(getDeps: () => Deps) {
       res.status(405).json({ ok: false });
       return;
     }
-    // Counted before anything else and given back only once a lead is stored, so spam, bad
-    // input and errors use up the limit while real sign-ups do not.
-    const address = clientAddress(req);
-    const receivedAt = Date.now();
-    if (!rateLimit(address, receivedAt)) {
+    // Counted before anything else. A stored lead is given back to the lower limit, so spam,
+    // bad input and errors use it up while real sign-ups do not.
+    const stored = admit(clientAddress(req), Date.now());
+    if (!stored) {
       res.status(429).json({ ok: false, error: 'rate' });
       return;
     }
@@ -50,7 +67,7 @@ export function makeHandler(getDeps: () => Deps) {
 
     try {
       const { id } = await createLead(getDeps(), parsed.input);
-      releaseHit(address, receivedAt);
+      stored();
       res.status(200).json({ ok: true, id });
     } catch {
       // The error may quote a parent's data, so only the fact is logged.

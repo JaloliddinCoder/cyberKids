@@ -209,6 +209,31 @@ describe('POST /api/lead', () => {
     expect(append).toHaveBeenCalledTimes(10);
   });
 
+  it('answers 429 to the 31st post from one address, stored leads included', async () => {
+    expect(await times(30, () => submit())).toEqual(Array(30).fill(200));
+
+    expect(await call(handler, submit())).toEqual(refused);
+    expect(await store.listLeads()).toHaveLength(30);
+    expect(sendMessage).toHaveBeenCalledTimes(30);
+    expect((await call(handler, submit(form(), '198.51.100.9'))).status).toBe(200);
+  });
+
+  // A refused post is recorded by neither limit, so retrying does not push a block further out.
+  it.each([
+    ['the limit on unstored posts', () => bad(), 10],
+    ['the cap on all posts', () => submit(), 30],
+  ])('frees an address an hour after it reached %s', async (_limit, post, allowed) => {
+    const start = MONDAY_10.getTime();
+    const now = vi.spyOn(Date, 'now').mockReturnValue(start);
+    await times(allowed, post);
+
+    now.mockReturnValue(start + 30 * 60_000);
+    expect(await times(40, post)).toEqual(Array(40).fill(429));
+
+    now.mockReturnValue(start + 60 * 60_000);
+    expect(await times(allowed, post)).not.toContain(429);
+  });
+
   it('does not count requests that are not POSTs', async () => {
     const get = () => request({ method: 'GET', headers: { 'x-forwarded-for': '203.0.113.7' } });
     await times(11, get);
