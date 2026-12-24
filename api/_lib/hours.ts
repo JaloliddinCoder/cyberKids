@@ -42,6 +42,11 @@ export function tashkentDay(d: Date): string {
   return new Date(wall(d)).toISOString().slice(0, 10);
 }
 
+/** The Tashkent wall clock as `HH:MM`. */
+export function tashkentTime(d: Date): string {
+  return new Date(wall(d)).toISOString().slice(11, 16);
+}
+
 /** An uncalled lead is reminded after 2 working hours, at most once per day. */
 export function reminderDue(
   lead: { stage: Stage; createdAt: Date; remindedAt: Date | null },
